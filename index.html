@@ -2,7 +2,11 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f294a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kalender A3" />
   <title>Desainer Kalender Abadi — A3 Siap Cetak</title>
   <style>
     :root {
@@ -26,13 +30,14 @@
       --photo-frame: #ffffff;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
       background: #e5e7eb;
       color: var(--text-main);
       min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     /* ===== TOOLBAR KONTROL ===== */
@@ -42,8 +47,22 @@
       z-index: 100;
       background: #111827;
       color: #f9fafb;
-      padding: 10px 16px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toolbar-top-mobile {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toolbar-collapsible {
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -71,30 +90,34 @@
       margin-right: 4px;
     }
 
+    .mobile-only { display: none; }
+
     .btn, select, input[type="text"], input[type="number"] {
       font-family: inherit;
       font-size: 12.5px;
-      border-radius: 7px;
+      border-radius: 8px;
       border: 1px solid #374151;
-      padding: 6px 10px;
+      padding: 7px 11px;
       background: #1f2937;
       color: #f9fafb;
       outline: none;
     }
 
     input[type="text"] { width: 155px; background: #111827; }
-    input[type="number"] { width: 76px; background: #111827; font-weight: 700; text-align: center; }
+    input[type="number"] { width: 74px; background: #111827; font-weight: 700; text-align: center; }
 
     .btn {
       cursor: pointer;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
       transition: transform 0.12s, background 0.15s;
+      user-select: none;
     }
     .btn:hover { background: #374151; }
-    .btn:active { transform: scale(0.98); }
+    .btn:active { transform: scale(0.97); }
 
     .btn-primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
     .btn-primary:hover { background: #1d4ed8; }
@@ -113,12 +136,12 @@
       background: #1e293b;
       color: #cbd5e1;
       font-size: 12px;
-      padding: 6px 16px;
+      padding: 6px 14px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       border-bottom: 1px solid #334155;
     }
 
@@ -126,7 +149,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 8px 16px;
+      padding: 8px 14px;
       background: #f3f4f6;
       border-bottom: 1px solid #d1d5db;
       align-items: center;
@@ -138,42 +161,104 @@
       gap: 6px;
       background: #fff;
       border: 1px solid #d1d5db;
-      border-radius: 6px;
-      padding: 3px 6px;
-      font-size: 11px;
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 11.5px;
     }
-    .photo-chip img { width: 26px; height: 26px; object-fit: cover; border-radius: 4px; }
+    .photo-chip img { width: 28px; height: 28px; object-fit: cover; border-radius: 4px; }
     .photo-chip select {
       background: #f9fafb; color: #111827; border: 1px solid #d1d5db;
-      padding: 2px 4px; font-size: 11px; border-radius: 4px;
+      padding: 3px 5px; font-size: 11.5px; border-radius: 5px;
     }
     .photo-chip button {
-      background: #ef4444; color: #fff; border: none; border-radius: 4px;
-      width: 20px; height: 20px; cursor: pointer; font-weight: bold;
+      background: #ef4444; color: #fff; border: none; border-radius: 5px;
+      width: 24px; height: 24px; cursor: pointer; font-weight: bold;
     }
 
-    /* ===== WORKSPACE A3 ===== */
+    /* ===== BOTTOM ACTION BAR KHUSUS MOBILE ===== */
+    .mobile-bottom-bar {
+      display: none;
+    }
+
+    /* ===== RESPONSIF ANDROID / IOS ===== */
+    @media screen and (max-width: 820px) {
+      .mobile-only { display: inline-flex; }
+      .desktop-only { display: none !important; }
+
+      .toolbar { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
+      .toolbar-collapsible {
+        display: none;
+        padding-top: 8px;
+        border-top: 1px solid #374151;
+      }
+      .toolbar-collapsible.open { display: flex; }
+
+      .btn, select, input[type="text"], input[type="number"] {
+        font-size: 16px; /* Mencegah auto-zoom di iOS Safari */
+        min-height: 40px;
+      }
+      .toolbar-collapsible .toolbar-group { width: 100%; }
+      .toolbar-collapsible select,
+      .toolbar-collapsible input[type="text"] { flex: 1; min-width: 140px; }
+
+      .status-bar { font-size: 11px; padding: 6px 12px; }
+
+      .workspace {
+        padding: 12px 10px 92px !important;
+        gap: 18px !important;
+      }
+
+      .mobile-bottom-bar {
+        display: grid;
+        grid-template-columns: 1fr 0.8fr 1.2fr;
+        gap: 8px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 120;
+        background: rgba(17, 24, 39, 0.96);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        border-top: 1px solid #374151;
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25);
+      }
+      .mobile-bottom-bar .btn {
+        font-size: 13px;
+        padding: 9px 6px;
+        min-height: 44px;
+      }
+    }
+
+    /* ===== WORKSPACE A3 & AUTO-SCALE WRAPPER ===== */
     .workspace {
       padding: 22px 16px 48px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 28px;
+      overflow-x: auto;
+    }
+
+    .a3-scale-wrapper {
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--bg-page);
     }
 
     .a3-page {
       width: 297mm;
       height: 420mm;
       background: var(--bg-page);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
       display: flex;
       flex-direction: column;
       overflow: hidden;
       position: relative;
-    }
-
-    @media screen and (max-width: 1180px) {
-      .workspace { overflow-x: auto; align-items: flex-start; }
+      transform-origin: top left;
     }
 
     /* ===== AREA FOTO & JUDUL (±41%) ===== */
@@ -343,14 +428,15 @@
 
     /* ===== MODAL ===== */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
-      display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.68);
+      display: none; align-items: center; justify-content: center; z-index: 250; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal-card {
       background: #ffffff; color: #1f2937; width: 100%; max-width: 480px;
-      border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); overflow: hidden;
+      border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); overflow: hidden;
+      max-height: 90vh; display: flex; flex-direction: column;
     }
 
     .modal-head {
@@ -358,34 +444,43 @@
       display: flex; justify-content: space-between; align-items: center;
     }
     .modal-head h3 { font-size: 15px; }
-    .modal-close { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
-    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-close { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; padding: 0 4px; }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
     .modal-meta { background: #f1f5f9; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; color: #334155; line-height: 1.45; }
     .modal-field { display: flex; flex-direction: column; gap: 4px; }
     .modal-field label { font-size: 12px; font-weight: 700; color: #374151; }
     .modal-field input, .modal-field select {
-      background: #fff; color: #111827; border: 1px solid #cbd5e1; padding: 8px 10px;
-      border-radius: 7px; font-size: 13px; width: 100%;
+      background: #fff; color: #111827; border: 1px solid #cbd5e1; padding: 9px 10px;
+      border-radius: 8px; font-size: 16px; width: 100%;
     }
 
     .event-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
     .event-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 7px 10px; border: 1px solid #e2e8f0; border-radius: 7px; font-size: 12.5px; background: #f8fafc;
+      padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; background: #f8fafc;
     }
-    .event-tag { font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px; color: #fff; }
+    .event-tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; color: #fff; }
     .event-del {
-      background: #ef4444; color: #fff; border: none; border-radius: 5px;
-      padding: 3px 8px; font-size: 11px; cursor: pointer;
+      background: #ef4444; color: #fff; border: none; border-radius: 6px;
+      padding: 5px 10px; font-size: 12px; cursor: pointer;
     }
 
     @page { size: A3 portrait; margin: 0; }
     @media print {
-      body { background: none; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: none; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       .no-print { display: none !important; }
-      .workspace { padding: 0; gap: 0; display: block; }
-      .a3-page { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
-      .a3-page:last-child { page-break-after: auto; break-after: auto; }
+      .workspace { padding: 0 !important; gap: 0 !important; display: block !important; overflow: visible !important; }
+      .a3-scale-wrapper {
+        width: auto !important;
+        height: auto !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a3-scale-wrapper:last-child { page-break-after: auto; break-after: auto; }
+      .a3-page { transform: none !important; margin: 0; }
     }
   </style>
 </head>
@@ -393,66 +488,66 @@
 
   <!-- PANEL KONTROL -->
   <div class="toolbar no-print">
-    <div class="toolbar-row">
+    <div class="toolbar-top-mobile">
       <div class="toolbar-group">
-        <span class="brand">Kalender Abadi · A3 Studio</span>
-        <label class="btn btn-primary" for="photoInput">📁 Pilih Foto</label>
-        <input type="file" id="photoInput" accept="image/*" multiple style="display:none" />
-        <button class="btn btn-danger" id="clearPhotosBtn" title="Hapus semua foto">🗑️</button>
-
-        <span style="font-size:12px;color:#9ca3af;margin-left:4px;">Tahun:</span>
+        <span class="brand">Kalender Abadi A3</span>
         <button class="btn" id="prevYearBtn" title="Tahun Sebelumnya">◀</button>
         <input type="number" id="yearInput" value="2027" min="1900" max="2100" />
         <button class="btn" id="nextYearBtn" title="Tahun Berikutnya">▶</button>
-
-        <input type="text" id="titleInput" value="Kalender 2027" placeholder="Judul Kalender" />
       </div>
 
       <div class="toolbar-group">
-        <button class="btn btn-teal" id="openSyncModalBtn">🔄 Sinkron Paket Tahun Kemenag (.json)</button>
-        <button class="btn btn-amber" id="downloadPngBtn">🖼️ Unduh PNG HD</button>
-        <button class="btn btn-success" onclick="window.print()">🖨️ Cetak / PDF A3</button>
+        <label class="btn btn-primary desktop-only" for="photoInput">📁 Pilih Foto</label>
+        <input type="file" id="photoInput" accept="image/*" multiple style="display:none" />
+        <button class="btn btn-danger" id="clearPhotosBtn" title="Hapus semua foto">🗑️</button>
+        <button class="btn desktop-only" id="zoomToggleDesktopBtn">🔍 Zoom: Pas Layar</button>
+        <button class="btn btn-amber desktop-only" id="downloadPngDesktopBtn">🖼️ Unduh PNG HD</button>
+        <button class="btn btn-success desktop-only" onclick="window.print()">🖨️ Cetak / PDF</button>
+        <button class="btn btn-teal mobile-only" id="mobileMenuToggleBtn">⚙️ Atur</button>
       </div>
     </div>
 
-    <div class="toolbar-row">
-      <div class="toolbar-group">
-        <select id="themeSelect" title="Tema Warna">
-          <option value="auto">🎨 Tema: Otomatis dari Foto</option>
-          <option value="navy">Navy-Emas Elegan</option>
-          <option value="merahputih">Merah-Putih Klasik</option>
-          <option value="hijau">Hijau Alam</option>
-          <option value="pastel">Pastel Lembut</option>
-          <option value="monokrom">Minimalis Monokrom</option>
-          <option value="ceria">Ceria Hangat</option>
-        </select>
-        <select id="ornamentSelect" title="Ornamen Area Foto">
-          <option value="geometris">✨ Ornamen: Geometris</option>
-          <option value="garis">✨ Ornamen: Garis Halus</option>
-          <option value="minimalis">✨ Ornamen: Polos</option>
-        </select>
-        <select id="periodSelect" title="Format Periode">
-          <option value="12">📅 12 Bulan (1 Hal A3)</option>
-          <option value="4">📅 Caturwulan (3 Hal A3)</option>
-          <option value="3">📅 Triwulan (4 Hal A3)</option>
-          <option value="1">📅 Bulanan (12 Hal A3)</option>
-        </select>
-      </div>
+    <div class="toolbar-collapsible" id="toolbarCollapsible">
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <input type="text" id="titleInput" value="Kalender 2027" placeholder="Judul Kalender" />
+          <select id="themeSelect" title="Tema Warna">
+            <option value="auto">🎨 Tema: Otomatis dari Foto</option>
+            <option value="navy">Navy-Emas Elegan</option>
+            <option value="merahputih">Merah-Putih Klasik</option>
+            <option value="hijau">Hijau Alam</option>
+            <option value="pastel">Pastel Lembut</option>
+            <option value="monokrom">Minimalis Monokrom</option>
+            <option value="ceria">Ceria Hangat</option>
+          </select>
+          <select id="ornamentSelect" title="Ornamen Area Foto">
+            <option value="geometris">✨ Ornamen: Geometris</option>
+            <option value="garis">✨ Ornamen: Garis Halus</option>
+            <option value="minimalis">✨ Ornamen: Polos</option>
+          </select>
+          <select id="periodSelect" title="Format Periode">
+            <option value="12">📅 12 Bulan (1 Hal A3)</option>
+            <option value="4">📅 Caturwulan (3 Hal A3)</option>
+            <option value="3">📅 Triwulan (4 Hal A3)</option>
+            <option value="1">📅 Bulanan (12 Hal A3)</option>
+          </select>
+        </div>
 
-      <!-- MULTI-PROFIL PENGGUNA & EKSPOR/IMPOR CATATAN PRIBADI -->
-      <div class="toolbar-group">
-        <span style="font-size:12px;color:#cbd5e1;">👤 Profil:</span>
-        <select id="profileSelect" title="Pilih Profil Pengguna"></select>
-        <button class="btn btn-purple" id="newProfileBtn">+ Profil</button>
-        <button class="btn" id="exportDataBtn" title="Ekspor catatan pribadi profil ini ke JSON">💾 Ekspor Catatan</button>
-        <label class="btn" for="importDataInput" title="Impor catatan pribadi dari file JSON">📂 Impor Catatan</label>
-        <input type="file" id="importDataInput" accept=".json,application/json" style="display:none" />
+        <div class="toolbar-group">
+          <button class="btn btn-teal" id="openSyncModalBtn">🔄 Sinkron Kemenag (.json)</button>
+          <select id="profileSelect" title="Pilih Profil Pengguna"></select>
+          <button class="btn btn-purple" id="newProfileBtn">+ Profil</button>
+          <button class="btn" id="exportDataBtn" title="Ekspor catatan pribadi">💾 Ekspor</button>
+          <label class="btn" for="importDataInput" title="Impor catatan pribadi">📂 Impor</label>
+          <input type="file" id="importDataInput" accept=".json,application/json" style="display:none" />
+          <button class="btn btn-success mobile-only" onclick="window.print()" style="width:100%">🖨️ Cetak / Simpan PDF A3</button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="status-bar no-print">
-    <span id="analysisInfo">Klik tanggal mana saja untuk menandai acara pribadi. Gunakan tombol Sinkron Paket Tahun Kemenag untuk update data 2028+.</span>
+    <span id="analysisInfo">Ketuk tanggal mana saja untuk menandai acara pribadi. Ketuk area foto untuk unggah dari Galeri HP/PC.</span>
     <span id="yearHintInfo">Memuat status tahun...</span>
   </div>
 
@@ -460,6 +555,13 @@
 
   <!-- AREA HALAMAN A3 -->
   <div class="workspace" id="workspace"></div>
+
+  <!-- BILAH AKSI BAWAH KHUSUS ANDROID / IOS -->
+  <div class="mobile-bottom-bar no-print">
+    <label class="btn btn-primary" for="photoInput">📁 Foto</label>
+    <button class="btn" id="zoomToggleMobileBtn">🔍 Zoom</button>
+    <button class="btn btn-amber" id="downloadPngMobileBtn">🖼️ Simpan HD</button>
+  </div>
 
   <!-- MODAL PENANDA TANGGAL PENTING -->
   <div class="modal-backdrop no-print" id="eventModal">
@@ -488,7 +590,7 @@
           </select>
         </div>
 
-        <button class="btn btn-primary" id="saveEventBtn" style="justify-content:center;padding:9px;">+ Simpan Penanda Tanggal</button>
+        <button class="btn btn-primary" id="saveEventBtn" style="justify-content:center;padding:11px;">+ Simpan Penanda Tanggal</button>
 
         <div>
           <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#475569;">Penanda Tersimpan pada Tanggal Ini:</div>
@@ -507,22 +609,22 @@
       </div>
       <div class="modal-body">
         <div class="modal-meta">
-          Untuk tahun <strong>2028 dan seterusnya</strong>, Anda dapat mengunggah file paket <code>.json</code> berisi 12–13 tanggal awal bulan Hijriah (<code>hijriAnchors</code>) &amp; SKB 3 Menteri, atau menaruh file bernama <code>kemenag-data.json</code> di sebelah <code>index.html</code> pada repositori GitHub Anda.
+          Untuk tahun <strong>2028+</strong>, unggah file paket <code>.json</code> berisi 12–13 tanggal awal bulan Hijriah &amp; SKB 3 Menteri, atau taruh file <code>kemenag-data.json</code> di sebelah <code>index.html</code> pada repositori GitHub Anda.
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <label class="btn btn-teal" for="kemenagJsonInput" style="flex:1;justify-content:center;padding:9px;">
-            📂 Unggah File Paket JSON
+          <label class="btn btn-teal" for="kemenagJsonInput" style="flex:1;justify-content:center;padding:10px;">
+            📂 Unggah File JSON
           </label>
           <input type="file" id="kemenagJsonInput" accept=".json,application/json" style="display:none" />
 
-          <button class="btn btn-amber" id="downloadTemplateBtn" style="flex:1;justify-content:center;padding:9px;">
-            ⬇️ Unduh Template Tahun <span id="tplYearLabel">2028</span>
+          <button class="btn btn-amber" id="downloadTemplateBtn" style="flex:1;justify-content:center;padding:10px;">
+            ⬇️ Template <span id="tplYearLabel">2028</span>
           </button>
         </div>
 
         <div>
-          <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#475569;">Daftar Tahun dengan Data Presisi Aktif:</div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#475569;">Tahun dengan Data Presisi Aktif:</div>
           <div class="event-list" id="syncedYearsList"></div>
         </div>
       </div>
@@ -531,30 +633,26 @@
 
   <script>
     // =========================================================================
-    // 1. EXACT_YEAR_DATA — STRUKTUR DATA PRESISI PER TAHUN (MUDAH DITAMBAH)
+    // 1. EXACT_YEAR_DATA — DATA PRESISI PER TAHUN
     // =========================================================================
-    // Panduan menambah tahun baru (misal 2028) langsung di dalam kode:
-    // Salin blok 2027 di bawah, ganti key "2028", lalu isi 12-13 tanggal
-    // jatuhnya tanggal 1 setiap bulan Hijriah (hijriMonth: 1=Muharram .. 12=Zulhijah)
-    // beserta daftar libur nasional (holidays) dan cuti bersama (cuti) bulan 1..12.
     const EXACT_YEAR_DATA = {
       2027: {
         source: "SKB 3 Menteri & Kalender Hijriah Kemenag RI 2027",
         hijriAnchors: [
-          { date: "2026-12-10", hijriMonth: 7,  hijriYear: 1448 }, // 1 Rajab 1448
-          { date: "2027-01-09", hijriMonth: 8,  hijriYear: 1448 }, // 1 Syakban 1448
-          { date: "2027-02-08", hijriMonth: 9,  hijriYear: 1448 }, // 1 Ramadan 1448
-          { date: "2027-03-10", hijriMonth: 10, hijriYear: 1448 }, // 1 Syawal 1448
-          { date: "2027-04-08", hijriMonth: 11, hijriYear: 1448 }, // 1 Zulkaidah 1448
-          { date: "2027-05-08", hijriMonth: 12, hijriYear: 1448 }, // 1 Zulhijah 1448
-          { date: "2027-06-06", hijriMonth: 1,  hijriYear: 1449 }, // 1 Muharram 1449
-          { date: "2027-07-06", hijriMonth: 2,  hijriYear: 1449 }, // 1 Safar 1449
-          { date: "2027-08-04", hijriMonth: 3,  hijriYear: 1449 }, // 1 Rabiulawal 1449
-          { date: "2027-09-02", hijriMonth: 4,  hijriYear: 1449 }, // 1 Rabiulakhir 1449
-          { date: "2027-10-02", hijriMonth: 5,  hijriYear: 1449 }, // 1 Jumadilawal 1449
-          { date: "2027-10-31", hijriMonth: 6,  hijriYear: 1449 }, // 1 Jumadilakhir 1449
-          { date: "2027-11-30", hijriMonth: 7,  hijriYear: 1449 }, // 1 Rajab 1449
-          { date: "2027-12-29", hijriMonth: 8,  hijriYear: 1449 }  // 1 Syakban 1449
+          { date: "2026-12-10", hijriMonth: 7,  hijriYear: 1448 },
+          { date: "2027-01-09", hijriMonth: 8,  hijriYear: 1448 },
+          { date: "2027-02-08", hijriMonth: 9,  hijriYear: 1448 },
+          { date: "2027-03-10", hijriMonth: 10, hijriYear: 1448 },
+          { date: "2027-04-08", hijriMonth: 11, hijriYear: 1448 },
+          { date: "2027-05-08", hijriMonth: 12, hijriYear: 1448 },
+          { date: "2027-06-06", hijriMonth: 1,  hijriYear: 1449 },
+          { date: "2027-07-06", hijriMonth: 2,  hijriYear: 1449 },
+          { date: "2027-08-04", hijriMonth: 3,  hijriYear: 1449 },
+          { date: "2027-09-02", hijriMonth: 4,  hijriYear: 1449 },
+          { date: "2027-10-02", hijriMonth: 5,  hijriYear: 1449 },
+          { date: "2027-10-31", hijriMonth: 6,  hijriYear: 1449 },
+          { date: "2027-11-30", hijriMonth: 7,  hijriYear: 1449 },
+          { date: "2027-12-29", hijriMonth: 8,  hijriYear: 1449 }
         ],
         holidays: {
           1:  { 1: "Tahun Baru Masehi", 5: "Isra Mi'raj" },
@@ -571,17 +669,8 @@
           5:  { 18: "Cuti Bersama", 19: "Cuti Bersama" },
           12: { 24: "Cuti Bersama" }
         },
-        notesExtra: {
-          2: "(8 Feb: 1 Ramadan)"
-        }
+        notesExtra: { 2: "(8 Feb: 1 Ramadan)" }
       }
-      // Contoh penambahan tahun berikutnya langsung di kode:
-      // 2028: {
-      //   source: "Kemenag RI & SKB 3 Menteri 2028",
-      //   hijriAnchors: [ ... ],
-      //   holidays: { 1: { 1: "Tahun Baru Masehi" }, ... },
-      //   cuti: {}
-      // }
     };
 
     const FIXED_HOLIDAYS_DEFAULT = {
@@ -593,7 +682,7 @@
     };
 
     // =========================================================================
-    // 2. KONSTANTA PENANGGALAN & PENYIMPANAN SINKRONISASI
+    // 2. KONSTANTA PENANGGALAN & PENYIMPANAN
     // =========================================================================
     const WEEKDAYS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
     const MONTH_NAMES = [
@@ -612,7 +701,6 @@
       "Jumadilawal", "Jumadilakir", "Rejeb", "Ruwah",
       "Pasa", "Sawal", "Sela", "Besar"
     ];
-
     const CATEGORY_META = {
       blue:    { label: "Pribadi",   color: "#2563eb", bg: "#eff6ff", border: "#93c5fd" },
       purple:  { label: "Keluarga",  color: "#7c3aed", bg: "#f5f3ff", border: "#c4b5fd" },
@@ -625,39 +713,26 @@
     const STORAGE_KEY = "kalender_abadi_profiles_v1";
     const SYNC_STORAGE_KEY = "kalender_kemenag_packs_v1";
 
-    let appStore = {
-      activeProfile: "Keluarga",
-      profiles: { "Keluarga": {}, "Pribadi": {}, "Kantor": {} }
-    };
-    let syncedYearPacks = {}; // Data paket tahun dari upload JSON atau fetch ./kemenag-data.json
-    let mergedExactAnchors = []; // Gabungan anchor terurut secara kronologis
+    let appStore = { activeProfile: "Keluarga", profiles: { "Keluarga": {}, "Pribadi": {}, "Kantor": {} } };
+    let syncedYearPacks = {};
+    let mergedExactAnchors = [];
+    let isZoomFull = false; // false = fit to screen width (ideal Android/iOS), true = 100% / detail
 
     function parseIsoUtc(dateStr) {
       const [y, m, d] = dateStr.split("-").map(Number);
       return Date.UTC(y, m - 1, d);
     }
-
-    function getMergedYearData(year) {
-      return syncedYearPacks[year] || EXACT_YEAR_DATA[year] || null;
-    }
+    const getMergedYearData = year => syncedYearPacks[year] || EXACT_YEAR_DATA[year] || null;
 
     function rebuildMergedAnchors() {
-      const allYears = new Set([
-        ...Object.keys(EXACT_YEAR_DATA).map(Number),
-        ...Object.keys(syncedYearPacks).map(Number)
-      ]);
+      const allYears = new Set([...Object.keys(EXACT_YEAR_DATA).map(Number), ...Object.keys(syncedYearPacks).map(Number)]);
       const mapByDate = new Map();
       Array.from(allYears).sort((a, b) => a - b).forEach(yr => {
         const pack = getMergedYearData(yr);
         if (pack && Array.isArray(pack.hijriAnchors)) {
           pack.hijriAnchors.forEach(a => {
             if (a.date && a.hijriMonth >= 1 && a.hijriMonth <= 12 && a.hijriYear) {
-              mapByDate.set(a.date, {
-                utc: parseIsoUtc(a.date),
-                date: a.date,
-                monthIdx: Number(a.hijriMonth) - 1,
-                year: Number(a.hijriYear)
-              });
+              mapByDate.set(a.date, { utc: parseIsoUtc(a.date), date: a.date, monthIdx: Number(a.hijriMonth) - 1, year: Number(a.hijriYear) });
             }
           });
         }
@@ -683,73 +758,47 @@
       rebuildMergedAnchors();
     }
 
-    function saveStore() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appStore)); } catch (_) {}
-    }
+    const saveStore = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appStore)); } catch (_) {} };
+    const saveSyncedPacks = () => { try { localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(syncedYearPacks)); } catch (_) {} rebuildMergedAnchors(); };
 
-    function saveSyncedPacks() {
-      try { localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(syncedYearPacks)); } catch (_) {}
-      rebuildMergedAnchors();
-    }
-
-    // Jika di-host di GitHub Pages & terdapat kemenag-data.json di folder yang sama, muat otomatis
     async function tryAutoFetchGitHubJson() {
       if (location.protocol === "file:") return;
       try {
         const res = await fetch("./kemenag-data.json", { cache: "no-store" });
         if (!res.ok) return;
         const json = await res.json();
-        if (importKemenagJsonObject(json, false)) {
-          renderWorkspace();
-        }
-      } catch (_) {
-        // Diamkan jika kemenag-data.json belum ada di repositori
-      }
+        if (importKemenagJsonObject(json, false)) renderWorkspace();
+      } catch (_) {}
     }
 
     function importKemenagJsonObject(rawObj, persist = true) {
       let importedYears = [];
       const normalizePack = (yr, pack) => {
         if (!pack || typeof pack !== "object") return false;
-        const cleanPack = {
+        syncedYearPacks[Number(yr)] = {
           source: pack.source || `Sinkron JSON Kemenag ${yr}`,
           hijriAnchors: Array.isArray(pack.hijriAnchors) ? pack.hijriAnchors : [],
           holidays: pack.holidays && typeof pack.holidays === "object" ? pack.holidays : {},
           cuti: pack.cuti && typeof pack.cuti === "object" ? pack.cuti : {},
           notesExtra: pack.notesExtra && typeof pack.notesExtra === "object" ? pack.notesExtra : {}
         };
-        syncedYearPacks[Number(yr)] = cleanPack;
         importedYears.push(Number(yr));
         return true;
       };
-
-      if (rawObj.year && (rawObj.hijriAnchors || rawObj.holidays || rawObj.cuti)) {
-        normalizePack(rawObj.year, rawObj);
-      } else if (rawObj.years && typeof rawObj.years === "object") {
-        Object.entries(rawObj.years).forEach(([yr, pack]) => {
-          if (/^\d{4}$/.test(yr)) normalizePack(yr, pack);
-        });
-      } else {
-        Object.entries(rawObj).forEach(([yr, pack]) => {
-          if (/^\d{4}$/.test(yr)) normalizePack(yr, pack);
-        });
-      }
-
+      if (rawObj.year && (rawObj.hijriAnchors || rawObj.holidays || rawObj.cuti)) normalizePack(rawObj.year, rawObj);
+      else if (rawObj.years && typeof rawObj.years === "object") Object.entries(rawObj.years).forEach(([yr, p]) => { if (/^\d{4}$/.test(yr)) normalizePack(yr, p); });
+      else Object.entries(rawObj).forEach(([yr, p]) => { if (/^\d{4}$/.test(yr)) normalizePack(yr, p); });
       if (importedYears.length > 0) {
-        if (persist) saveSyncedPacks();
-        else rebuildMergedAnchors();
+        if (persist) saveSyncedPacks(); else rebuildMergedAnchors();
         return importedYears;
       }
       return null;
     }
 
     // =========================================================================
-    // 3. KALKULATOR HIJRIAH, JAWA, DAN LIBUR
+    // 3. KALKULATOR HIJRIAH, JAWA, LIBUR
     // =========================================================================
-    function toArabicDigits(num) {
-      const map = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
-      return String(num).replace(/\d/g, d => map[Number(d)]);
-    }
+    const toArabicDigits = num => String(num).replace(/\d/g, d => ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"][Number(d)]);
 
     function tabularHijri(date) {
       const d = date.getDate(), m = date.getMonth() + 1, y = date.getFullYear();
@@ -763,18 +812,12 @@
         + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
       l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50))
         - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
-      const hMonth = Math.floor((24 * l) / 709);
-      const hDay = l - Math.floor((709 * hMonth) / 24);
-      const hYear = 30 * n + j - 30;
+      const hMonth = Math.floor((24 * l) / 709), hDay = l - Math.floor((709 * hMonth) / 24), hYear = 30 * n + j - 30;
       return { day: hDay, monthIdx: Math.max(0, Math.min(11, hMonth - 1)), year: hYear, isExact: false };
     }
 
     let intlHijriFormatter = null;
-    try {
-      intlHijriFormatter = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
-        day: "numeric", month: "numeric", year: "numeric"
-      });
-    } catch (_) { intlHijriFormatter = null; }
+    try { intlHijriFormatter = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" }); } catch (_) {}
 
     function getFallbackHijri(year, monthIdx, dateNum) {
       const d = new Date(year, monthIdx, dateNum, 12, 0, 0);
@@ -792,14 +835,11 @@
 
     function getHijriInfo(year, monthIdx, dateNum) {
       const utc = Date.UTC(year, monthIdx, dateNum);
-      // Cari anchor presisi terdekat di belakang/sama dengan tanggal ini (maksimal jarak 29 hari / 1 bulan Hijriah)
       for (let i = mergedExactAnchors.length - 1; i >= 0; i--) {
         const a = mergedExactAnchors[i];
         if (a.utc <= utc) {
           const diff = Math.round((utc - a.utc) / 86400000);
-          if (diff >= 0 && diff <= 29) {
-            return { day: 1 + diff, monthIdx: a.monthIdx, year: a.year, isExact: true };
-          }
+          if (diff >= 0 && diff <= 29) return { day: 1 + diff, monthIdx: a.monthIdx, year: a.year, isExact: true };
           break;
         }
       }
@@ -808,8 +848,7 @@
 
     function getJawaYearLabel(hijriYear) {
       const jYear = hijriYear + 512;
-      const windu = WINDU_YEAR_NAMES[((jYear - 1955) % 8 + 8) % 8];
-      return `${jYear} ${windu}`;
+      return `${jYear} ${WINDU_YEAR_NAMES[((jYear - 1955) % 8 + 8) % 8]}`;
     }
 
     function getCurrentProfileEvents() {
@@ -818,18 +857,15 @@
     }
 
     function getDayInfo(year, monthIdx, dateNum) {
-      const utc = Date.UTC(year, monthIdx, dateNum);
-      const ref2027 = Date.UTC(2027, 0, 1);
+      const utc = Date.UTC(year, monthIdx, dateNum), ref2027 = Date.UTC(2027, 0, 1);
       const diffDays = Math.round((utc - ref2027) / 86400000);
       const pasaran = PASARAN[((2 + diffDays) % 5 + 5) % 5];
       const dow = new Date(year, monthIdx, dateNum).getDay();
       const hijri = getHijriInfo(year, monthIdx, dateNum);
 
-      const mKey = monthIdx + 1; // 1-12
+      const mKey = monthIdx + 1;
       const yearPack = getMergedYearData(year);
-      const baseHoliday = yearPack
-        ? yearPack.holidays?.[mKey]?.[dateNum]
-        : FIXED_HOLIDAYS_DEFAULT[mKey]?.[dateNum];
+      const baseHoliday = yearPack ? yearPack.holidays?.[mKey]?.[dateNum] : FIXED_HOLIDAYS_DEFAULT[mKey]?.[dateNum];
       const baseCuti = yearPack ? yearPack.cuti?.[mKey]?.[dateNum] : null;
 
       const dateKey = `${year}-${String(mKey).padStart(2, "0")}-${String(dateNum).padStart(2, "0")}`;
@@ -854,38 +890,23 @@
       const days = new Date(year, monthIdx + 1, 0).getDate();
       const startDay = new Date(year, monthIdx, 1).getDay();
       const hMonths = [], jMonths = [], hYears = new Set(), notesList = [];
-
       for (let d = 1; d <= days; d++) {
         const info = getDayInfo(year, monthIdx, d);
-        const hName = HIJRI_MONTHS_ID[info.hijri.monthIdx];
-        const jName = JAWA_MONTHS_ID[info.hijri.monthIdx];
+        const hName = HIJRI_MONTHS_ID[info.hijri.monthIdx], jName = JAWA_MONTHS_ID[info.hijri.monthIdx];
         if (!hMonths.includes(hName)) hMonths.push(hName);
         if (!jMonths.includes(jName)) jMonths.push(jName);
         hYears.add(info.hijri.year);
-
         if (info.holidayLabel) notesList.push(`${d}: ${info.holidayLabel}`);
         if (info.cutiLabel) notesList.push(`${d}: ${info.cutiLabel}`);
         info.personalEvents.forEach(pe => notesList.push(`★ ${d}: ${pe.text}`));
       }
-
       const hYearArr = Array.from(hYears);
-      const hLabel = hYearArr.length > 1
-        ? `${hMonths[0]} ${hYearArr[0]}–${hMonths[hMonths.length - 1]} ${hYearArr[hYearArr.length - 1]} H`
-        : `${hMonths.join("–")} ${hYearArr[0]} H`;
-
+      const hLabel = hYearArr.length > 1 ? `${hMonths[0]} ${hYearArr[0]}–${hMonths[hMonths.length - 1]} ${hYearArr[hYearArr.length - 1]} H` : `${hMonths.join("–")} ${hYearArr[0]} H`;
       const jStart = hYearArr[0] + 512, jEnd = hYearArr[hYearArr.length - 1] + 512;
-      const jLabel = jStart !== jEnd
-        ? `${jMonths[0]} ${jStart}–${jMonths[jMonths.length - 1]} ${jEnd}`
-        : `${jMonths.join("–")} ${jStart}`;
-
+      const jLabel = jStart !== jEnd ? `${jMonths[0]} ${jStart}–${jMonths[jMonths.length - 1]} ${jEnd}` : `${jMonths.join("–")} ${jStart}`;
       const extra = getMergedYearData(year)?.notesExtra?.[monthIdx + 1];
       if (extra) notesList.push(extra);
-
-      return {
-        name: MONTH_NAMES[monthIdx], days, startDay,
-        alt: `${hLabel} / ${jLabel}`,
-        note: notesList.length ? notesList.join(" · ") : "Tidak ada tanggal merah"
-      };
+      return { name: MONTH_NAMES[monthIdx], days, startDay, alt: `${hLabel} / ${jLabel}`, note: notesList.length ? notesList.join(" · ") : "Tidak ada tanggal merah" };
     }
 
     function countYearHolidays(year) {
@@ -902,23 +923,17 @@
     }
 
     function getYearSubtitle(year) {
-      const startH = getHijriInfo(year, 0, 1).year;
-      const endH = getHijriInfo(year, 11, 31).year;
+      const startH = getHijriInfo(year, 0, 1).year, endH = getHijriInfo(year, 11, 31).year;
       const hijriRange = startH === endH ? `${startH} H` : `${startH}–${endH} H`;
       const jawaStart = getJawaYearLabel(startH), jawaEnd = getJawaYearLabel(endH);
       const jawaRange = jawaStart === jawaEnd ? jawaStart : `${jawaStart} – ${jawaEnd}`;
-      const sakaYear = year - 78;
-      const pack = getMergedYearData(year);
-      const counts = countYearHolidays(year);
-
-      if (pack) {
-        return `${counts.hol} Libur Nasional · ${counts.cuti} Cuti Bersama · Hijriah ${hijriRange} · Jawa ${jawaRange} · Saka ${sakaYear}`;
-      }
+      const sakaYear = year - 78, pack = getMergedYearData(year), counts = countYearHolidays(year);
+      if (pack) return `${counts.hol} Libur Nasional · ${counts.cuti} Cuti Bersama · Hijriah ${hijriRange} · Jawa ${jawaRange} · Saka ${sakaYear}`;
       return `Kalender Perpetual (${counts.hol} Libur Tetap) · Hijriah ${hijriRange} · Jawa ${jawaRange} · Saka ${sakaYear}`;
     }
 
     // =========================================================================
-    // 4. TEMA, ANALISIS FOTO, DAN KOLASE
+    // 4. TEMA, ANALISIS FOTO, KOLASE & AUTO-FIT LAYAR HP/DESKTOP
     // =========================================================================
     const THEMES = {
       navy: { bgPage: "#f8fafc", heroStart: "#0f294a", heroEnd: "#1e4b85", cardHead: "#0f294a", cardHeadText: "#ffffff", accent: "#e0aa3e", accentSoft: "#fef3c7", border: "#cbd5e1", heroText: "#ffffff", heroSub: "#dbeafe" },
@@ -940,8 +955,7 @@
     }
 
     function applyThemeVariables() {
-      const t = getActiveTheme();
-      const root = document.documentElement.style;
+      const t = getActiveTheme(), root = document.documentElement.style;
       root.setProperty("--bg-page", t.bgPage);
       root.setProperty("--bg-hero", `linear-gradient(135deg, ${t.heroStart} 0%, ${t.heroEnd} 100%)`);
       root.setProperty("--bg-card-head", t.cardHead);
@@ -961,7 +975,7 @@
       if (uploadedPhotos.length === 0) {
         autoThemePalette = { ...THEMES.navy };
         document.getElementById("analysisInfo").textContent =
-          "Klik tanggal mana saja untuk menandai acara pribadi. Gunakan tombol Sinkron Paket Tahun Kemenag untuk update data 2028+.";
+          "Ketuk tanggal mana saja untuk menandai acara pribadi. Ketuk area foto untuk unggah dari Galeri HP/PC.";
         return;
       }
       let pCnt = 0, lCnt = 0, sCnt = 0, sumR = 0, sumG = 0, sumB = 0, cnt = 0;
@@ -1009,21 +1023,38 @@
           ? { cols: 2, rows: 2, slots: [{ c: "1/2", r: "1/2" }, { c: "2/3", r: "1/2" }, { c: "1/2", r: "2/3" }, { c: "2/3", r: "2/3" }] }
           : { cols: 4, rows: 1, slots: [{ c: "1/2", r: "1/2" }, { c: "2/3", r: "1/2" }, { c: "3/4", r: "1/2" }, { c: "4/5", r: "1/2" }] };
       }
-      if (n === 5) {
-        return { cols: 6, rows: 2, slots: [{ c: "1/3", r: "1/2" }, { c: "3/5", r: "1/2" }, { c: "5/7", r: "1/2" }, { c: "1/4", r: "2/3" }, { c: "4/7", r: "2/3" }] };
-      }
-      if (n === 6) {
-        return { cols: 3, rows: 2, slots: [{ c: "1/2", r: "1/2" }, { c: "2/3", r: "1/2" }, { c: "3/4", r: "1/2" }, { c: "1/2", r: "2/3" }, { c: "2/3", r: "2/3" }, { c: "3/4", r: "2/3" }] };
-      }
+      if (n === 5) return { cols: 6, rows: 2, slots: [{ c: "1/3", r: "1/2" }, { c: "3/5", r: "1/2" }, { c: "5/7", r: "1/2" }, { c: "1/4", r: "2/3" }, { c: "4/7", r: "2/3" }] };
+      if (n === 6) return { cols: 3, rows: 2, slots: [{ c: "1/2", r: "1/2" }, { c: "2/3", r: "1/2" }, { c: "3/4", r: "1/2" }, { c: "1/2", r: "2/3" }, { c: "2/3", r: "2/3" }, { c: "3/4", r: "2/3" }] };
       const cols = Math.min(4, Math.ceil(Math.sqrt(n * 1.5))), rows = Math.ceil(n / cols);
-      return {
-        cols, rows,
-        slots: photos.map((_, idx) => ({ c: `${(idx % cols) + 1} / ${(idx % cols) + 2}`, r: `${Math.floor(idx / cols) + 1} / ${Math.floor(idx / cols) + 2}` }))
-      };
+      return { cols, rows, slots: photos.map((_, idx) => ({ c: `${(idx % cols) + 1} / ${(idx % cols) + 2}`, r: `${Math.floor(idx / cols) + 1} / ${Math.floor(idx / cols) + 2}` })) };
+    }
+
+    function fitPagesToScreen() {
+      const wrappers = document.querySelectorAll(".a3-scale-wrapper");
+      if (!wrappers.length) return;
+      const ws = document.getElementById("workspace");
+      const availW = Math.max(280, ws.clientWidth - (window.innerWidth <= 820 ? 20 : 40));
+
+      wrappers.forEach(wrap => {
+        const page = wrap.querySelector(".a3-page");
+        // Reset sementara untuk membaca lebar/tinggi CSS 297mm × 420mm dalam pixel
+        page.style.transform = "none";
+        const rawW = page.offsetWidth || 1122;
+        const rawH = page.offsetHeight || 1587;
+        const scale = isZoomFull ? 1 : Math.min(1, availW / rawW);
+
+        page.style.transform = scale < 1 ? `scale(${scale})` : "none";
+        wrap.style.width = `${Math.round(rawW * scale)}px`;
+        wrap.style.height = `${Math.round(rawH * scale)}px`;
+      });
+
+      ws.style.alignItems = isZoomFull && availW < 1122 ? "flex-start" : "center";
+      document.getElementById("zoomToggleDesktopBtn").textContent = isZoomFull ? "🔍 Zoom: 100%" : "🔍 Zoom: Pas Layar";
+      document.getElementById("zoomToggleMobileBtn").textContent = isZoomFull ? "🔍 Pas Layar" : "🔍 Zoom";
     }
 
     // =========================================================================
-    // 5. RENDER DOM HALAMAN A3
+    // 5. RENDER DOM
     // =========================================================================
     function renderProfileSelect() {
       const sel = document.getElementById("profileSelect");
@@ -1081,11 +1112,9 @@
 
       const grid = document.createElement("div");
       grid.className = "days-grid";
-
       for (let i = 0; i < m.startDay; i++) {
         const empty = document.createElement("div"); empty.className = "day-cell empty"; grid.appendChild(empty);
       }
-
       for (let d = 1; d <= m.days; d++) {
         const info = getDayInfo(year, monthIdx, d);
         const cell = document.createElement("div");
@@ -1100,27 +1129,19 @@
         if (info.holidayLabel) tips.push(info.holidayLabel);
         if (info.cutiLabel) tips.push(info.cutiLabel);
         info.personalEvents.forEach(e => tips.push(`★ ${e.text}`));
-        cell.title = tips.length ? `${tips.join(" | ")} (Klik edit)` : `${d} ${m.name} ${year} (${info.pasaran}) — Klik untuk menandai`;
+        cell.title = tips.length ? `${tips.join(" | ")}` : `${d} ${m.name} ${year} (${info.pasaran})`;
 
         const dotsHtml = info.personalEvents.slice(0, 3)
           .map(e => `<span class="event-dot" style="background:${CATEGORY_META[e.type].color}"></span>`).join("");
 
         cell.innerHTML = `
-          <div class="day-top">
-            <span class="masehi-num">${d}</span>
-            <span class="hijri-num">${info.hijriAr}</span>
-          </div>
-          <div class="day-bottom">
-            <span class="pasaran-txt">${info.pasaran}</span>
-            ${dotsHtml}
-          </div>
+          <div class="day-top"><span class="masehi-num">${d}</span><span class="hijri-num">${info.hijriAr}</span></div>
+          <div class="day-bottom"><span class="pasaran-txt">${info.pasaran}</span>${dotsHtml}</div>
         `;
         cell.addEventListener("click", () => openEventModal(year, monthIdx, d));
         grid.appendChild(cell);
       }
-
-      const totalCells = m.startDay + m.days;
-      const rem = Math.ceil(totalCells / 7) * 7 - totalCells;
+      const totalCells = m.startDay + m.days, rem = Math.ceil(totalCells / 7) * 7 - totalCells;
       for (let i = 0; i < rem; i++) {
         const empty = document.createElement("div"); empty.className = "day-cell empty"; grid.appendChild(empty);
       }
@@ -1130,7 +1151,6 @@
       notes.className = "month-notes" + (m.note === "Tidak ada tanggal merah" ? " no-holiday" : "");
       notes.textContent = m.note; notes.title = m.note;
       card.appendChild(notes);
-
       return card;
     }
 
@@ -1148,13 +1168,16 @@
 
       const exactPack = getMergedYearData(currentYear);
       document.getElementById("yearHintInfo").textContent = exactPack
-        ? `Tahun ${currentYear} (Profil: ${appStore.activeProfile}) · Presisi Aktif: ${exactPack.source}`
-        : `Tahun ${currentYear} (Profil: ${appStore.activeProfile}) · Mode Hisab Otomatis (Klik "Sinkron Paket Tahun Kemenag" untuk unggah JSON presisi)`;
+        ? `Tahun ${currentYear} (${appStore.activeProfile}) · ${exactPack.source}`
+        : `Tahun ${currentYear} (${appStore.activeProfile}) · Mode Hisab Otomatis`;
 
       const chunks = [];
       for (let i = 0; i < 12; i += period) chunks.push(Array.from({ length: period }, (_, k) => i + k));
 
       chunks.forEach((monthIndices, pageIdx) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "a3-scale-wrapper";
+
         const page = document.createElement("div");
         page.className = "a3-page";
 
@@ -1172,23 +1195,19 @@
           : `EDISI ${currentYear} · ${appStore.activeProfile.toUpperCase()}`;
 
         header.innerHTML = `
-          <div>
-            <div class="hero-title">${formattedTitle}</div>
-            <div class="hero-subtitle">${subtitle}</div>
-          </div>
+          <div><div class="hero-title">${formattedTitle}</div><div class="hero-subtitle">${subtitle}</div></div>
           <div class="hero-badge">${badgeLabel}</div>
         `;
         hero.appendChild(header);
 
         const collage = document.createElement("div");
         collage.className = "collage-area";
-
         if (uploadedPhotos.length === 0) {
           const drop = document.createElement("div");
           drop.className = "drop-placeholder";
           drop.innerHTML = `
-            <h3>📸 Klik atau Seret Foto Anda ke Sini</h3>
-            <p>Pilih 1 atau beberapa foto dari komputer — tata letak kolase dan tema warna otomatis menyesuaikan.</p>
+            <h3>📸 Ketuk atau Seret Foto Anda ke Sini</h3>
+            <p>Pilih 1 atau banyak foto dari Galeri HP / Komputer — kolase & warna tema menyesuaikan otomatis.</p>
           `;
           drop.addEventListener("click", () => document.getElementById("photoInput").click());
           setupDropZone(drop);
@@ -1226,19 +1245,23 @@
           <div class="legend-dots">
             <span class="dot-item"><span class="dot-swatch" style="background:var(--holiday-red)"></span> Libur & Minggu</span>
             <span class="dot-item"><span class="dot-swatch" style="background:var(--cuti-bg);border:1px solid var(--cuti-border)"></span> Cuti</span>
-            <span class="dot-item"><span class="dot-swatch" style="background:#2563eb;border-radius:50%"></span> Penanda Pribadi</span>
-            <span>· Angka Arab = Hijriah · PON/KLIWON = Pasaran Jawa</span>
+            <span class="dot-item"><span class="dot-swatch" style="background:#2563eb;border-radius:50%"></span> Pribadi</span>
+            <span>· Arab = Hijriah · PON/KLIWON = Pasaran</span>
           </div>
           <div>${chunks.length > 1 ? `Hal ${pageIdx + 1}/${chunks.length}` : `A3 Portrait · ${appStore.activeProfile}`}</div>
         `;
         calSec.appendChild(footer);
         page.appendChild(calSec);
-        ws.appendChild(page);
+
+        wrapper.appendChild(page);
+        ws.appendChild(wrapper);
       });
+
+      fitPagesToScreen();
     }
 
     // =========================================================================
-    // 6. MODAL PENANDA TANGGAL & MODAL SINKRON KEMENAG (.JSON)
+    // 6. MODAL PENANDA TANGGAL & MODAL SINKRON KEMENAG
     // =========================================================================
     function openEventModal(year, monthIdx, dateNum) {
       const info = getDayInfo(year, monthIdx, dateNum);
@@ -1251,7 +1274,6 @@
       document.getElementById("eventTextInput").value = "";
       renderModalEventList();
       document.getElementById("eventModal").classList.add("open");
-      document.getElementById("eventTextInput").focus();
     }
 
     function renderModalEventList() {
@@ -1297,34 +1319,21 @@
     document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("eventModal").classList.remove("open"));
     document.getElementById("eventModal").addEventListener("click", e => { if (e.target.id === "eventModal") e.target.classList.remove("open"); });
 
-    // Modal Sinkron Kemenag
     function renderSyncedYearsList() {
       const listEl = document.getElementById("syncedYearsList");
       listEl.innerHTML = "";
-      const allYears = Array.from(new Set([
-        ...Object.keys(EXACT_YEAR_DATA).map(Number),
-        ...Object.keys(syncedYearPacks).map(Number)
-      ])).sort((a, b) => a - b);
-
+      const allYears = Array.from(new Set([...Object.keys(EXACT_YEAR_DATA).map(Number), ...Object.keys(syncedYearPacks).map(Number)])).sort((a, b) => a - b);
       allYears.forEach(yr => {
-        const isUserSynced = Boolean(syncedYearPacks[yr]);
-        const pack = getMergedYearData(yr);
+        const isUserSynced = Boolean(syncedYearPacks[yr]), pack = getMergedYearData(yr);
         const item = document.createElement("div");
         item.className = "event-item";
         item.innerHTML = `
-          <div>
-            <strong>${yr}</strong> · <span style="font-size:11.5px;color:#475569;">${pack.source} (${pack.hijriAnchors?.length || 0} titik awal Hijriah)</span>
-          </div>
-          ${isUserSynced
-            ? `<button class="event-del">Hapus Sinkron</button>`
-            : `<span class="event-tag" style="background:#0f294a">Bawaan</span>`}
+          <div><strong>${yr}</strong> · <span style="font-size:11.5px;color:#475569;">${pack.source} (${pack.hijriAnchors?.length || 0} titik)</span></div>
+          ${isUserSynced ? `<button class="event-del">Hapus</button>` : `<span class="event-tag" style="background:#0f294a">Bawaan</span>`}
         `;
         if (isUserSynced) {
           item.querySelector("button").addEventListener("click", () => {
-            delete syncedYearPacks[yr];
-            saveSyncedPacks();
-            renderSyncedYearsList();
-            renderWorkspace();
+            delete syncedYearPacks[yr]; saveSyncedPacks(); renderSyncedYearsList(); renderWorkspace();
           });
         }
         listEl.appendChild(item);
@@ -1339,78 +1348,57 @@
     document.getElementById("closeSyncModalBtn").addEventListener("click", () => document.getElementById("syncModal").classList.remove("open"));
     document.getElementById("syncModal").addEventListener("click", e => { if (e.target.id === "syncModal") e.target.classList.remove("open"); });
 
-    document.getElementById("kemenagJsonInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+    document.getElementById("kemenagJsonInput").addEventListener("change", e => {
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
           const yrs = importKemenagJsonObject(parsed, true);
           if (yrs && yrs.length) {
-            renderSyncedYearsList();
-            updateYear(yrs[0]);
+            renderSyncedYearsList(); updateYear(yrs[0]);
             alert(`Berhasil menyinkronkan data Kemenag untuk tahun: ${yrs.join(", ")}!`);
-          } else {
-            alert("Struktur JSON tidak dikenali. Gunakan format Template Tahun Kemenag.");
-          }
-        } catch (_) {
-          alert("File JSON tidak valid.");
-        }
+          } else alert("Struktur JSON tidak dikenali.");
+        } catch (_) { alert("File JSON tidak valid."); }
       };
-      reader.readAsText(file);
-      e.target.value = "";
+      reader.readAsText(file); e.target.value = "";
     });
 
-    // Generator Template JSON (otomatis mengisi estimasi 12-13 hijriAnchors agar user tinggal koreksi jika perlu)
     document.getElementById("downloadTemplateBtn").addEventListener("click", () => {
       const targetYear = currentYear === 2027 ? 2028 : currentYear;
       const anchors = [];
       let prevMonth = -1;
-      // Mulai cek dari 1 Des tahun sebelumnya agar 1 Januari terkover
-      const start = new Date(Date.UTC(targetYear - 1, 11, 1));
-      const end = new Date(Date.UTC(targetYear, 11, 31));
+      const start = new Date(Date.UTC(targetYear - 1, 11, 1)), end = new Date(Date.UTC(targetYear, 11, 31));
       for (let t = start.getTime(); t <= end.getTime(); t += 86400000) {
         const dt = new Date(t);
         const h = getFallbackHijri(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());
         if (h.day === 1 || (prevMonth !== -1 && h.monthIdx !== prevMonth)) {
           if (h.day === 1) {
-            const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
             anchors.push({
-              date: iso,
-              hijriMonth: h.monthIdx + 1,
-              hijriYear: h.year,
+              date: `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`,
+              hijriMonth: h.monthIdx + 1, hijriYear: h.year,
               keterangan: `1 ${HIJRI_MONTHS_ID[h.monthIdx]} ${h.year} H`
             });
           }
         }
         prevMonth = h.monthIdx;
       }
-
       const templateObj = {
-        year: targetYear,
-        source: `Kemenag RI & SKB 3 Menteri ${targetYear}`,
-        hijriAnchors: anchors,
-        holidays: JSON.parse(JSON.stringify(FIXED_HOLIDAYS_DEFAULT)),
-        cuti: {},
-        notesExtra: {}
+        year: targetYear, source: `Kemenag RI & SKB 3 Menteri ${targetYear}`,
+        hijriAnchors: anchors, holidays: JSON.parse(JSON.stringify(FIXED_HOLIDAYS_DEFAULT)), cuti: {}, notesExtra: {}
       };
       const blob = new Blob([JSON.stringify(templateObj, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `kemenag-${targetYear}.json`;
-      a.click();
+      a.href = URL.createObjectURL(blob); a.download = `kemenag-${targetYear}.json`; a.click();
     });
 
     // =========================================================================
-    // 7. HANDLER LAINNYA (TAHUN, PROFIL, FOTO)
+    // 7. HANDLER UI, ZOOM, MOBILE MENU, FOTO
     // =========================================================================
     function updateYear(newYear) {
       const clamped = Math.max(1900, Math.min(2100, Number(newYear) || 2027));
       const titleEl = document.getElementById("titleInput");
-      if (titleEl.value.trim() === `Kalender ${currentYear}` || !titleEl.value.trim()) {
-        titleEl.value = `Kalender ${clamped}`;
-      }
+      if (titleEl.value.trim() === `Kalender ${currentYear}` || !titleEl.value.trim()) titleEl.value = `Kalender ${clamped}`;
       currentYear = clamped;
       document.getElementById("yearInput").value = currentYear;
       renderWorkspace();
@@ -1419,6 +1407,15 @@
     document.getElementById("yearInput").addEventListener("change", e => updateYear(e.target.value));
     document.getElementById("prevYearBtn").addEventListener("click", () => updateYear(currentYear - 1));
     document.getElementById("nextYearBtn").addEventListener("click", () => updateYear(currentYear + 1));
+
+    document.getElementById("mobileMenuToggleBtn").addEventListener("click", () => {
+      document.getElementById("toolbarCollapsible").classList.toggle("open");
+    });
+
+    function toggleZoom() { isZoomFull = !isZoomFull; fitPagesToScreen(); }
+    document.getElementById("zoomToggleDesktopBtn").addEventListener("click", toggleZoom);
+    document.getElementById("zoomToggleMobileBtn").addEventListener("click", toggleZoom);
+    window.addEventListener("resize", fitPagesToScreen);
 
     document.getElementById("profileSelect").addEventListener("change", e => {
       appStore.activeProfile = e.target.value; saveStore(); renderWorkspace();
@@ -1435,9 +1432,7 @@
       const payload = { profile: appStore.activeProfile, exportedAt: new Date().toISOString(), events: getCurrentProfileEvents() };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `catatan-kalender-${appStore.activeProfile.toLowerCase().replace(/\s+/g, "-")}.json`;
-      a.click();
+      a.href = URL.createObjectURL(blob); a.download = `catatan-kalender-${appStore.activeProfile.toLowerCase().replace(/\s+/g, "-")}.json`; a.click();
     });
 
     document.getElementById("importDataInput").addEventListener("change", e => {
@@ -1485,10 +1480,7 @@
     function setupDropZone(el) {
       el.addEventListener("dragover", e => { e.preventDefault(); el.classList.add("dragover"); });
       el.addEventListener("dragleave", () => el.classList.remove("dragover"));
-      el.addEventListener("drop", e => {
-        e.preventDefault(); el.classList.remove("dragover");
-        if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
-      });
+      el.addEventListener("drop", e => { e.preventDefault(); el.classList.remove("dragover"); if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files); });
     }
 
     document.getElementById("photoInput").addEventListener("change", e => { handleFiles(e.target.files); e.target.value = ""; });
@@ -1499,7 +1491,7 @@
     document.getElementById("titleInput").addEventListener("input", renderWorkspace);
 
     // =========================================================================
-    // 8. EKSPOR GAMBAR HD PNG A3 (2970 × 4200 px)
+    // 8. EKSPOR GAMBAR HD PNG A3 (RAMAH ANDROID / IOS VIA toBlob + WEB SHARE)
     // =========================================================================
     function roundRect(ctx, x, y, w, h, r) {
       ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -1519,32 +1511,34 @@
       return [a - 1, b - a];
     }
 
-    function exportPageToPng(monthIndices, pageNum, totalPages) {
-      const W = 2970, H = 4200;
+    function renderCanvasA3(monthIndices, pageNum, totalPages, scaleFactor = 1) {
+      const W = Math.round(2970 * scaleFactor), H = Math.round(4200 * scaleFactor);
       const canvas = document.createElement("canvas");
       canvas.width = W; canvas.height = H;
       const ctx = canvas.getContext("2d");
+      ctx.scale(scaleFactor, scaleFactor);
 
+      const BW = 2970, BH = 4200;
       const t = getActiveTheme();
       const titleRaw = document.getElementById("titleInput").value.trim() || `Kalender ${currentYear}`;
       const ornament = document.getElementById("ornamentSelect").value;
       const period = monthIndices.length;
 
-      ctx.fillStyle = t.bgPage; ctx.fillRect(0, 0, W, H);
-      const heroH = Math.round(H * 0.41);
-      const grad = ctx.createLinearGradient(0, 0, W, heroH);
+      ctx.fillStyle = t.bgPage; ctx.fillRect(0, 0, BW, BH);
+      const heroH = Math.round(BH * 0.41);
+      const grad = ctx.createLinearGradient(0, 0, BW, heroH);
       grad.addColorStop(0, t.heroStart); grad.addColorStop(1, t.heroEnd);
-      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, heroH);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, BW, heroH);
 
       if (ornament === "geometris") {
         ctx.save(); ctx.fillStyle = t.accent; ctx.globalAlpha = 0.14;
-        for (let oy = 40; oy < heroH; oy += 110) for (let ox = 40; ox < W; ox += 110) {
+        for (let oy = 40; oy < heroH; oy += 110) for (let ox = 40; ox < BW; ox += 110) {
           ctx.beginPath(); ctx.arc(ox, oy, 7, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       } else if (ornament === "garis") {
         ctx.save(); ctx.strokeStyle = t.accent; ctx.globalAlpha = 0.12; ctx.lineWidth = 3;
-        for (let d = -heroH; d < W + heroH; d += 70) { ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d + heroH, heroH); ctx.stroke(); }
+        for (let d = -heroH; d < BW + heroH; d += 70) { ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d + heroH, heroH); ctx.stroke(); }
         ctx.restore();
       }
 
@@ -1553,26 +1547,26 @@
       ctx.fillText(titleRaw, padX, headerY + 95);
 
       ctx.fillStyle = t.heroSub; ctx.font = "500 32px 'Segoe UI', Arial, sans-serif";
-      ctx.fillText(getYearSubtitle(currentYear), padX, headerY + 148, W - padX * 2 - 420);
+      ctx.fillText(getYearSubtitle(currentYear), padX, headerY + 148, BW - padX * 2 - 420);
 
       const badgeLabel = totalPages > 1
         ? `${MONTH_NAMES[monthIndices[0]]}${period > 1 ? " – " + MONTH_NAMES[monthIndices[period - 1]] : ""} ${currentYear}`
         : `EDISI ${currentYear} · ${appStore.activeProfile.toUpperCase()}`;
       ctx.font = "700 28px 'Segoe UI', Arial, sans-serif";
-      const bw = ctx.measureText(badgeLabel).width + 68, bx = W - padX - bw, by = headerY + 48;
+      const bw = ctx.measureText(badgeLabel).width + 68, bx = BW - padX - bw, by = headerY + 48;
       roundRect(ctx, bx, by, bw, 64, 32);
       ctx.fillStyle = t.accent; ctx.fill(); ctx.fillStyle = "#111827"; ctx.fillText(badgeLabel, bx + 34, by + 42);
 
       ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(padX, headerY + 182); ctx.lineTo(W - padX, headerY + 182); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padX, headerY + 182); ctx.lineTo(BW - padX, headerY + 182); ctx.stroke();
 
-      const colTop = headerY + 215, colH = heroH - colTop - 60, colW = W - padX * 2;
+      const colTop = headerY + 215, colH = heroH - colTop - 60, colW = BW - padX * 2;
       if (uploadedPhotos.length === 0) {
         roundRect(ctx, padX, colTop, colW, colH, 36);
         ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fill();
         ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.setLineDash([18, 14]); ctx.lineWidth = 5; ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.font = "700 48px 'Segoe UI', Arial, sans-serif";
-        ctx.fillText("Area Foto Kolase", W / 2, colTop + colH / 2); ctx.textAlign = "left";
+        ctx.fillText("Area Foto Kolase", BW / 2, colTop + colH / 2); ctx.textAlign = "left";
       } else {
         const spec = getCollageGridSpec(uploadedPhotos), gap = 34;
         const cellW = (colW - gap * (spec.cols - 1)) / spec.cols, cellH = (colH - gap * (spec.rows - 1)) / spec.rows;
@@ -1589,7 +1583,7 @@
         });
       }
 
-      const calTop = heroH + 48, footerH = 88, calH = H - calTop - footerH - 36, calW = W - 160, calX = 80;
+      const calTop = heroH + 48, footerH = 88, calH = BH - calTop - footerH - 36, calW = BW - 160, calX = 80;
       const gridCols = period === 12 ? 3 : period === 4 ? 2 : 1;
       const gridRows = period === 12 ? 4 : period === 4 ? 2 : period === 3 ? 3 : 1;
       const mGap = period === 12 ? 32 : 48;
@@ -1676,27 +1670,73 @@
         ctx.restore();
       });
 
-      const fy = H - 54;
+      const fy = BH - 54;
       ctx.strokeStyle = t.border; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(80, fy - 42); ctx.lineTo(W - 80, fy - 42); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(80, fy - 42); ctx.lineTo(BW - 80, fy - 42); ctx.stroke();
 
       ctx.textAlign = "left"; ctx.fillStyle = "#475569"; ctx.font = "600 24px 'Segoe UI', Arial, sans-serif";
       ctx.fillText("Merah = Libur & Minggu · Kuning = Cuti · Titik Warna = Penanda Pribadi · Angka Arab = Hijriah · PON/KLIWON = Pasaran Jawa", 80, fy);
       ctx.textAlign = "right";
-      ctx.fillText(totalPages > 1 ? `Hal ${pageNum}/${totalPages}` : `Kalender ${currentYear} · ${appStore.activeProfile}`, W - 80, fy);
-
-      const link = document.createElement("a");
-      link.download = totalPages > 1 ? `Kalender-${currentYear}-A3-Hal-${pageNum}.png` : `Kalender-${currentYear}-A3-HD.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+      ctx.fillText(totalPages > 1 ? `Hal ${pageNum}/${totalPages}` : `Kalender ${currentYear} · ${appStore.activeProfile}`, BW - 80, fy);
+      return canvas;
     }
 
-    document.getElementById("downloadPngBtn").addEventListener("click", () => {
+    function canvasToBlobAsync(canvas) {
+      return new Promise(resolve => canvas.toBlob(blob => resolve(blob), "image/png"));
+    }
+
+    async function exportAllPagesPng() {
       const period = Number(document.getElementById("periodSelect").value);
       const chunks = [];
       for (let i = 0; i < 12; i += period) chunks.push(Array.from({ length: period }, (_, k) => i + k));
-      chunks.forEach((chunk, idx) => setTimeout(() => exportPageToPng(chunk, idx + 1, chunks.length), idx * 350));
-    });
+
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 820;
+      const filesForShare = [];
+
+      for (let idx = 0; idx < chunks.length; idx++) {
+        let canvas = renderCanvasA3(chunks[idx], idx + 1, chunks.length, 1);
+        let blob = await canvasToBlobAsync(canvas);
+        // Cadangan otomatis bila HP ber-RAM rendah gagal merender 2970x4200
+        if (!blob) {
+          canvas = renderCanvasA3(chunks[idx], idx + 1, chunks.length, 0.75);
+          blob = await canvasToBlobAsync(canvas);
+        }
+        if (!blob) continue;
+
+        const fileName = chunks.length > 1 ? `Kalender-${currentYear}-A3-Hal-${idx + 1}.png` : `Kalender-${currentYear}-A3-HD.png`;
+        if (isMobile && navigator.canShare) {
+          filesForShare.push(new File([blob], fileName, { type: "image/png" }));
+        } else {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.download = fileName; link.href = url; link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+      }
+
+      if (filesForShare.length > 0) {
+        try {
+          if (navigator.canShare({ files: filesForShare })) {
+            await navigator.share({ files: filesForShare, title: `Kalender ${currentYear} A3 HD` });
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+        // Fallback unduh langsung di HP bila Web Share tidak diizinkan
+        filesForShare.forEach((f, i) => {
+          setTimeout(() => {
+            const url = URL.createObjectURL(f);
+            const link = document.createElement("a");
+            link.download = f.name; link.href = url; link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+          }, i * 350);
+        });
+      }
+    }
+
+    document.getElementById("downloadPngDesktopBtn").addEventListener("click", exportAllPagesPng);
+    document.getElementById("downloadPngMobileBtn").addEventListener("click", exportAllPagesPng);
 
     // Inisialisasi
     loadAllStores();
