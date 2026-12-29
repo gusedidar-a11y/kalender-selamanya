@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desainer Kalender Abadi — A3 Siap Cetak</title>
+  <style>
+    :root {
+      --bg-page: #fdfbf7;
+      --bg-hero: linear-gradient(135deg, #0f294a 0%, #1e4b85 100%);
+      --bg-card: #ffffff;
+      --bg-card-head: #0f294a;
+      --text-card-head: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #64748b;
+      --accent: #e0aa3e;
+      --accent-soft: #fef3c7;
+      --border-color: #cbd5e1;
+      --holiday-red: #dc2626;
+      --holiday-bg: #fef2f2;
+      --cuti-bg: #fef08a;
+      --cuti-border: #eab308;
+      --cuti-text: #854d0e;
+      --hero-text: #ffffff;
+      --hero-sub: #dbeafe;
+      --photo-frame: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      background: #e5e7eb;
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    /* ===== TOOLBAR KONTROL ===== */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #111827;
+      color: #f9fafb;
+      padding: 10px 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 14px;
+      color: #fbbf24;
+      margin-right: 4px;
+    }
+
+    .btn, select, input[type="text"], input[type="number"] {
+      font-family: inherit;
+      font-size: 12.5px;
+      border-radius: 7px;
+      border: 1px solid #374151;
+      padding: 6px 10px;
+      background: #1f2937;
+      color: #f9fafb;
+      outline: none;
+    }
+
+    input[type="text"] { width: 155px; background: #111827; }
+    input[type="number"] { width: 76px; background: #111827; font-weight: 700; text-align: center; }
+
+    .btn {
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .btn:hover { background: #374151; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: #059669; border-color: #10b981; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-amber { background: #d97706; border-color: #f59e0b; color: #fff; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-purple { background: #7c3aed; border-color: #8b5cf6; color: #fff; }
+    .btn-purple:hover { background: #6d28d9; }
+    .btn-teal { background: #0f766e; border-color: #14b8a6; color: #fff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-danger { background: #991b1b; border-color: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #7f1d1d; }
+
+    .status-bar {
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 12px;
+      padding: 6px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .photo-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 16px;
+      background: #f3f4f6;
+      border-bottom: 1px solid #d1d5db;
+      align-items: center;
+    }
+
+    .photo-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+    .photo-chip img { width: 26px; height: 26px; object-fit: cover; border-radius: 4px; }
+    .photo-chip select {
+      background: #f9fafb; color: #111827; border: 1px solid #d1d5db;
+      padding: 2px 4px; font-size: 11px; border-radius: 4px;
+    }
+    .photo-chip button {
+      background: #ef4444; color: #fff; border: none; border-radius: 4px;
+      width: 20px; height: 20px; cursor: pointer; font-weight: bold;
+    }
+
+    /* ===== WORKSPACE A3 ===== */
+    .workspace {
+      padding: 22px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .a3-page {
+      width: 297mm;
+      height: 420mm;
+      background: var(--bg-page);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media screen and (max-width: 1180px) {
+      .workspace { overflow-x: auto; align-items: flex-start; }
+    }
+
+    /* ===== AREA FOTO & JUDUL (±41%) ===== */
+    .hero-section {
+      height: 41%;
+      background: var(--bg-hero);
+      color: var(--hero-text);
+      padding: 8mm 10mm 6mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ornament-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0.14; }
+    .orn-geometris {
+      background-image: radial-gradient(circle at 20px 20px, var(--accent) 2px, transparent 2.5px);
+      background-size: 40px 40px;
+    }
+    .orn-garis {
+      background-image: repeating-linear-gradient(45deg, var(--accent) 0, var(--accent) 1px, transparent 1px, transparent 18px);
+    }
+    .orn-minimalis { background-image: none; }
+
+    .hero-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.28);
+      padding-bottom: 3mm;
+      margin-bottom: 4mm;
+    }
+
+    .hero-title { font-size: 28pt; font-weight: 800; letter-spacing: -0.5px; line-height: 1.05; }
+    .hero-title span.year-accent { color: var(--accent); }
+    .hero-subtitle { font-size: 8.2pt; color: var(--hero-sub); margin-top: 1.5mm; font-weight: 500; }
+    .hero-badge {
+      font-size: 8pt; font-weight: 700; padding: 2mm 4mm; border-radius: 999px;
+      background: var(--accent); color: #111827; white-space: nowrap;
+    }
+
+    .collage-area { position: relative; z-index: 2; flex: 1; display: grid; gap: 3.5mm; min-height: 0; }
+    .photo-slot {
+      position: relative; background: var(--photo-frame); padding: 1.8mm; border-radius: 3mm;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22); overflow: hidden; display: flex;
+    }
+    .photo-slot img { width: 100%; height: 100%; object-fit: cover; border-radius: 2mm; display: block; }
+
+    .drop-placeholder {
+      flex: 1; border: 2px dashed rgba(255, 255, 255, 0.55); border-radius: 4mm;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 10mm; cursor: pointer; background: rgba(255, 255, 255, 0.08);
+    }
+    .drop-placeholder:hover, .drop-placeholder.dragover { background: rgba(255, 255, 255, 0.18); }
+    .drop-placeholder h3 { font-size: 14pt; margin-bottom: 2mm; }
+    .drop-placeholder p { font-size: 9pt; opacity: 0.9; }
+
+    /* ===== BAGIAN BAWAH: GRID KALENDER (±59%) ===== */
+    .calendar-section {
+      flex: 1; padding: 5mm 8mm 4mm; display: flex; flex-direction: column;
+      justify-content: space-between; min-height: 0;
+    }
+
+    .months-grid { flex: 1; display: grid; gap: 3.2mm; min-height: 0; }
+    .grid-12 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); }
+    .grid-4  { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 5mm; }
+    .grid-3  { grid-template-columns: repeat(1, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4.5mm; }
+    .grid-1  { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+
+    .month-card {
+      background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 2.5mm;
+      overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .month-head {
+      background: var(--bg-card-head); color: var(--text-card-head); padding: 1.5mm 2.5mm;
+      display: flex; justify-content: space-between; align-items: baseline; gap: 2mm;
+    }
+    .month-name { font-size: 9.5pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
+    .month-alt { font-size: 5.5pt; opacity: 0.9; text-align: right; line-height: 1.15; }
+
+    .weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr); background: var(--accent-soft);
+      border-bottom: 1px solid var(--border-color); text-align: center; font-size: 6pt; font-weight: 700; padding: 0.8mm 0;
+    }
+    .weekdays div:first-child { color: var(--holiday-red); }
+
+    .days-grid {
+      flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 1fr;
+      padding: 0.8mm; gap: 0.4mm;
+    }
+
+    .day-cell {
+      border-radius: 1mm; padding: 0.4mm 0.6mm; display: flex; flex-direction: column;
+      justify-content: space-between; align-items: center; position: relative;
+      border: 0.5px solid transparent; cursor: pointer; transition: box-shadow 0.1s;
+    }
+    .day-cell:hover:not(.empty) { box-shadow: inset 0 0 0 1px #3b82f6; z-index: 2; }
+    .day-cell.empty { background: transparent; cursor: default; }
+
+    .day-top { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; line-height: 1; }
+    .masehi-num { font-size: 8.5pt; font-weight: 700; color: var(--text-main); }
+    .hijri-num { font-size: 5.7pt; color: var(--text-muted); font-weight: 600; direction: rtl; }
+
+    .day-bottom { width: 100%; display: flex; justify-content: center; align-items: center; gap: 0.7mm; }
+    .pasaran-txt {
+      font-size: 4.7pt; font-weight: 700; text-transform: uppercase;
+      color: var(--text-muted); letter-spacing: 0.1px; line-height: 1;
+    }
+    .event-dot { width: 1.5mm; height: 1.5mm; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    .day-cell.is-sunday .masehi-num,
+    .day-cell.is-holiday .masehi-num { color: var(--holiday-red); }
+    .day-cell.is-holiday { background: var(--holiday-bg); border-color: rgba(220, 38, 38, 0.28); }
+    .day-cell.is-cuti { background: var(--cuti-bg); border-color: var(--cuti-border); }
+    .day-cell.is-cuti .masehi-num, .day-cell.is-cuti .pasaran-txt { color: var(--cuti-text); }
+
+    .day-cell.has-personal-blue { background: #eff6ff; border-color: #93c5fd; }
+    .day-cell.has-personal-purple { background: #f5f3ff; border-color: #c4b5fd; }
+    .day-cell.has-personal-green { background: #ecfdf5; border-color: #6ee7b7; }
+    .day-cell.has-personal-orange { background: #fff7ed; border-color: #fdba74; }
+
+    .month-notes {
+      border-top: 1px solid var(--border-color); background: #fafafa; padding: 1mm 2mm;
+      font-size: 5.1pt; line-height: 1.25; color: #334155; min-height: 6.2mm;
+      display: flex; align-items: center; overflow: hidden;
+    }
+    .month-notes.no-holiday { color: #94a3b8; font-style: italic; }
+
+    .grid-4 .month-name { font-size: 13pt; }
+    .grid-4 .month-alt { font-size: 7.5pt; }
+    .grid-4 .weekdays { font-size: 8.5pt; padding: 1.5mm 0; }
+    .grid-4 .masehi-num { font-size: 13pt; }
+    .grid-4 .hijri-num { font-size: 8.5pt; }
+    .grid-4 .pasaran-txt { font-size: 7pt; }
+    .grid-4 .month-notes { font-size: 7.2pt; min-height: 9mm; padding: 1.5mm 3mm; }
+    .grid-4 .event-dot { width: 2.2mm; height: 2.2mm; }
+
+    .grid-3 .month-name { font-size: 12pt; }
+    .grid-3 .month-alt { font-size: 7.5pt; }
+    .grid-3 .weekdays { font-size: 8pt; padding: 1.2mm 0; }
+    .grid-3 .masehi-num { font-size: 11.5pt; }
+    .grid-3 .hijri-num { font-size: 8pt; }
+    .grid-3 .pasaran-txt { font-size: 6.5pt; }
+    .grid-3 .month-notes { font-size: 7.2pt; min-height: 7.5mm; }
+
+    .grid-1 .month-name { font-size: 20pt; }
+    .grid-1 .month-alt { font-size: 10pt; }
+    .grid-1 .weekdays { font-size: 11pt; padding: 2.5mm 0; }
+    .grid-1 .masehi-num { font-size: 22pt; }
+    .grid-1 .hijri-num { font-size: 13pt; }
+    .grid-1 .pasaran-txt { font-size: 10pt; }
+    .grid-1 .month-notes { font-size: 10pt; min-height: 13mm; padding: 2.5mm 4mm; }
+    .grid-1 .event-dot { width: 3.2mm; height: 3.2mm; }
+
+    .calendar-footer {
+      margin-top: 2.5mm; padding-top: 1.8mm; border-top: 1px solid var(--border-color);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 6.6pt; color: var(--text-muted); font-weight: 600;
+    }
+    .legend-dots { display: flex; flex-wrap: wrap; align-items: center; gap: 3mm; }
+    .dot-item { display: inline-flex; align-items: center; gap: 1mm; }
+    .dot-swatch { width: 2.5mm; height: 2.5mm; border-radius: 0.6mm; display: inline-block; }
+
+    /* ===== MODAL ===== */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #ffffff; color: #1f2937; width: 100%; max-width: 480px;
+      border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); overflow: hidden;
+    }
+
+    .modal-head {
+      background: #0f294a; color: #ffffff; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-head h3 { font-size: 15px; }
+    .modal-close { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-meta { background: #f1f5f9; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; color: #334155; line-height: 1.45; }
+    .modal-field { display: flex; flex-direction: column; gap: 4px; }
+    .modal-field label { font-size: 12px; font-weight: 700; color: #374151; }
+    .modal-field input, .modal-field select {
+      background: #fff; color: #111827; border: 1px solid #cbd5e1; padding: 8px 10px;
+      border-radius: 7px; font-size: 13px; width: 100%;
+    }
+
+    .event-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+    .event-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 7px 10px; border: 1px solid #e2e8f0; border-radius: 7px; font-size: 12.5px; background: #f8fafc;
+    }
+    .event-tag { font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px; color: #fff; }
+    .event-del {
+      background: #ef4444; color: #fff; border: none; border-radius: 5px;
+      padding: 3px 8px; font-size: 11px; cursor: pointer;
+    }
+
+    @page { size: A3 portrait; margin: 0; }
+    @media print {
+      body { background: none; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .no-print { display: none !important; }
+      .workspace { padding: 0; gap: 0; display: block; }
+      .a3-page { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+      .a3-page:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANEL KONTROL -->
+  <div class="toolbar no-print">
+    <div class="toolbar-row">
+      <div class="toolbar-group">
+        <span class="brand">Kalender Abadi · A3 Studio</span>
+        <label class="btn btn-primary" for="photoInput">📁 Pilih Foto</label>
+        <input type="file" id="photoInput" accept="image/*" multiple style="display:none" />
+        <button class="btn btn-danger" id="clearPhotosBtn" title="Hapus semua foto">🗑️</button>
+
+        <span style="font-size:12px;color:#9ca3af;margin-left:4px;">Tahun:</span>
+        <button class="btn" id="prevYearBtn" title="Tahun Sebelumnya">◀</button>
+        <input type="number" id="yearInput" value="2027" min="1900" max="2100" />
+        <button class="btn" id="nextYearBtn" title="Tahun Berikutnya">▶</button>
+
+        <input type="text" id="titleInput" value="Kalender 2027" placeholder="Judul Kalender" />
+      </div>
+
+      <div class="toolbar-group">
+        <button class="btn btn-teal" id="openSyncModalBtn">🔄 Sinkron Paket Tahun Kemenag (.json)</button>
+        <button class="btn btn-amber" id="downloadPngBtn">🖼️ Unduh PNG HD</button>
+        <button class="btn btn-success" onclick="window.print()">🖨️ Cetak / PDF A3</button>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="toolbar-group">
+        <select id="themeSelect" title="Tema Warna">
+          <option value="auto">🎨 Tema: Otomatis dari Foto</option>
+          <option value="navy">Navy-Emas Elegan</option>
+          <option value="merahputih">Merah-Putih Klasik</option>
+          <option value="hijau">Hijau Alam</option>
+          <option value="pastel">Pastel Lembut</option>
+          <option value="monokrom">Minimalis Monokrom</option>
+          <option value="ceria">Ceria Hangat</option>
+        </select>
+        <select id="ornamentSelect" title="Ornamen Area Foto">
+          <option value="geometris">✨ Ornamen: Geometris</option>
+          <option value="garis">✨ Ornamen: Garis Halus</option>
+          <option value="minimalis">✨ Ornamen: Polos</option>
+        </select>
+        <select id="periodSelect" title="Format Periode">
+          <option value="12">📅 12 Bulan (1 Hal A3)</option>
+          <option value="4">📅 Caturwulan (3 Hal A3)</option>
+          <option value="3">📅 Triwulan (4 Hal A3)</option>
+          <option value="1">📅 Bulanan (12 Hal A3)</option>
+        </select>
+      </div>
+
+      <!-- MULTI-PROFIL PENGGUNA & EKSPOR/IMPOR CATATAN PRIBADI -->
+      <div class="toolbar-group">
+        <span style="font-size:12px;color:#cbd5e1;">👤 Profil:</span>
+        <select id="profileSelect" title="Pilih Profil Pengguna"></select>
+        <button class="btn btn-purple" id="newProfileBtn">+ Profil</button>
+        <button class="btn" id="exportDataBtn" title="Ekspor catatan pribadi profil ini ke JSON">💾 Ekspor Catatan</button>
+        <label class="btn" for="importDataInput" title="Impor catatan pribadi dari file JSON">📂 Impor Catatan</label>
+        <input type="file" id="importDataInput" accept=".json,application/json" style="display:none" />
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar no-print">
+    <span id="analysisInfo">Klik tanggal mana saja untuk menandai acara pribadi. Gunakan tombol Sinkron Paket Tahun Kemenag untuk update data 2028+.</span>
+    <span id="yearHintInfo">Memuat status tahun...</span>
+  </div>
+
+  <div class="photo-strip no-print" id="photoStrip" style="display:none;"></div>
+
+  <!-- AREA HALAMAN A3 -->
+  <div class="workspace" id="workspace"></div>
+
+  <!-- MODAL PENANDA TANGGAL PENTING -->
+  <div class="modal-backdrop no-print" id="eventModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalDateTitle">Tandai Tanggal Penting</h3>
+        <button class="modal-close" id="closeModalBtn">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta" id="modalDateMeta"></div>
+
+        <div class="modal-field">
+          <label>Judul Acara / Catatan Pribadi</label>
+          <input type="text" id="eventTextInput" placeholder="Contoh: Ultah Ibu / Rapat Tim / Cuti" maxlength="48" />
+        </div>
+
+        <div class="modal-field">
+          <label>Kategori & Warna Penanda</label>
+          <select id="eventTypeSelect">
+            <option value="blue">🔵 Acara Pribadi (Biru)</option>
+            <option value="purple">🟣 Ulang Tahun / Keluarga (Ungu)</option>
+            <option value="green">🟢 Agenda Kerja / Penting (Hijau)</option>
+            <option value="orange">🟠 Pengingat Khusus (Oranye)</option>
+            <option value="holiday">🔴 Tambah Libur Nasional (Merah)</option>
+            <option value="cuti">🟡 Tambah Cuti Bersama (Kuning)</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" id="saveEventBtn" style="justify-content:center;padding:9px;">+ Simpan Penanda Tanggal</button>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#475569;">Penanda Tersimpan pada Tanggal Ini:</div>
+          <div class="event-list" id="modalEventList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SINKRON PAKET TAHUN KEMENAG (.JSON) -->
+  <div class="modal-backdrop no-print" id="syncModal">
+    <div class="modal-card">
+      <div class="modal-head" style="background:#0f766e;">
+        <h3>🔄 Sinkron Paket Tahun Kemenag RI (.json)</h3>
+        <button class="modal-close" id="closeSyncModalBtn">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta">
+          Untuk tahun <strong>2028 dan seterusnya</strong>, Anda dapat mengunggah file paket <code>.json</code> berisi 12–13 tanggal awal bulan Hijriah (<code>hijriAnchors</code>) &amp; SKB 3 Menteri, atau menaruh file bernama <code>kemenag-data.json</code> di sebelah <code>index.html</code> pada repositori GitHub Anda.
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label class="btn btn-teal" for="kemenagJsonInput" style="flex:1;justify-content:center;padding:9px;">
+            📂 Unggah File Paket JSON
+          </label>
+          <input type="file" id="kemenagJsonInput" accept=".json,application/json" style="display:none" />
+
+          <button class="btn btn-amber" id="downloadTemplateBtn" style="flex:1;justify-content:center;padding:9px;">
+            ⬇️ Unduh Template Tahun <span id="tplYearLabel">2028</span>
+          </button>
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#475569;">Daftar Tahun dengan Data Presisi Aktif:</div>
+          <div class="event-list" id="syncedYearsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT_YEAR_DATA — STRUKTUR DATA PRESISI PER TAHUN (MUDAH DITAMBAH)
+    // =========================================================================
+    // Panduan menambah tahun baru (misal 2028) langsung di dalam kode:
+    // Salin blok 2027 di bawah, ganti key "2028", lalu isi 12-13 tanggal
+    // jatuhnya tanggal 1 setiap bulan Hijriah (hijriMonth: 1=Muharram .. 12=Zulhijah)
+    // beserta daftar libur nasional (holidays) dan cuti bersama (cuti) bulan 1..12.
+    const EXACT_YEAR_DATA = {
+      2027: {
+        source: "SKB 3 Menteri & Kalender Hijriah Kemenag RI 2027",
+        hijriAnchors: [
+          { date: "2026-12-10", hijriMonth: 7,  hijriYear: 1448 }, // 1 Rajab 1448
+          { date: "2027-01-09", hijriMonth: 8,  hijriYear: 1448 }, // 1 Syakban 1448
+          { date: "2027-02-08", hijriMonth: 9,  hijriYear: 1448 }, // 1 Ramadan 1448
+          { date: "2027-03-10", hijriMonth: 10, hijriYear: 1448 }, // 1 Syawal 1448
+          { date: "2027-04-08", hijriMonth: 11, hijriYear: 1448 }, // 1 Zulkaidah 1448
+          { date: "2027-05-08", hijriMonth: 12, hijriYear: 1448 }, // 1 Zulhijah 1448
+          { date: "2027-06-06", hijriMonth: 1,  hijriYear: 1449 }, // 1 Muharram 1449
+          { date: "2027-07-06", hijriMonth: 2,  hijriYear: 1449 }, // 1 Safar 1449
+          { date: "2027-08-04", hijriMonth: 3,  hijriYear: 1449 }, // 1 Rabiulawal 1449
+          { date: "2027-09-02", hijriMonth: 4,  hijriYear: 1449 }, // 1 Rabiulakhir 1449
+          { date: "2027-10-02", hijriMonth: 5,  hijriYear: 1449 }, // 1 Jumadilawal 1449
+          { date: "2027-10-31", hijriMonth: 6,  hijriYear: 1449 }, // 1 Jumadilakhir 1449
+          { date: "2027-11-30", hijriMonth: 7,  hijriYear: 1449 }, // 1 Rajab 1449
+          { date: "2027-12-29", hijriMonth: 8,  hijriYear: 1449 }  // 1 Syakban 1449
+        ],
+        holidays: {
+          1:  { 1: "Tahun Baru Masehi", 5: "Isra Mi'raj" },
+          2:  { 6: "Imlek" },
+          3:  { 8: "Nyepi", 10: "Idul Fitri", 11: "Idul Fitri", 26: "Jumat Agung", 28: "Paskah" },
+          5:  { 1: "Hari Buruh", 6: "Kenaikan Yesus Kristus", 17: "Idul Adha", 20: "Waisak" },
+          6:  { 1: "Hari Lahir Pancasila", 6: "Tahun Baru Islam" },
+          8:  { 15: "Maulid Nabi", 17: "HUT RI ke-82" },
+          12: { 25: "Natal", 26: "Isra Mi'raj" }
+        },
+        cuti: {
+          2:  { 5: "Cuti Bersama Imlek" },
+          3:  { 9: "Cuti Bersama", 12: "Cuti Bersama", 15: "Cuti Bersama", 25: "Cuti Bersama" },
+          5:  { 18: "Cuti Bersama", 19: "Cuti Bersama" },
+          12: { 24: "Cuti Bersama" }
+        },
+        notesExtra: {
+          2: "(8 Feb: 1 Ramadan)"
+        }
+      }
+      // Contoh penambahan tahun berikutnya langsung di kode:
+      // 2028: {
+      //   source: "Kemenag RI & SKB 3 Menteri 2028",
+      //   hijriAnchors: [ ... ],
+      //   holidays: { 1: { 1: "Tahun Baru Masehi" }, ... },
+      //   cuti: {}
+      // }
+    };
+
+    const FIXED_HOLIDAYS_DEFAULT = {
+      1:  { 1: "Tahun Baru Masehi" },
+      5:  { 1: "Hari Buruh Internasional" },
+      6:  { 1: "Hari Lahir Pancasila" },
+      8:  { 17: "HUT Kemerdekaan RI" },
+      12: { 25: "Hari Raya Natal" }
+    };
+
+    // =========================================================================
+    // 2. KONSTANTA PENANGGALAN & PENYIMPANAN SINKRONISASI
+    // =========================================================================
+    const WEEKDAYS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+    const MONTH_NAMES = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+    const PASARAN = ["Legi", "Pahing", "Pon", "Wage", "Kliwon"];
+    const WINDU_YEAR_NAMES = ["Alip", "Ehe", "Jimawal", "Je", "Dal", "Be", "Wawu", "Jimakir"];
+    const HIJRI_MONTHS_ID = [
+      "Muharram", "Safar", "Rabiulawal", "Rabiulakhir",
+      "Jumadilawal", "Jumadilakhir", "Rajab", "Syakban",
+      "Ramadan", "Syawal", "Zulkaidah", "Zulhijah"
+    ];
+    const JAWA_MONTHS_ID = [
+      "Sura", "Sapar", "Mulud", "Bakdamulud",
+      "Jumadilawal", "Jumadilakir", "Rejeb", "Ruwah",
+      "Pasa", "Sawal", "Sela", "Besar"
+    ];
+
+    const CATEGORY_META = {
+      blue:    { label: "Pribadi",   color: "#2563eb", bg: "#eff6ff", border: "#93c5fd" },
+      purple:  { label: "Keluarga",  color: "#7c3aed", bg: "#f5f3ff", border: "#c4b5fd" },
+      green:   { label: "Agenda",    color: "#059669", bg: "#ecfdf5", border: "#6ee7b7" },
+      orange:  { label: "Pengingat", color: "#ea580c", bg: "#fff7ed", border: "#fdba74" },
+      holiday: { label: "Libur",     color: "#dc2626", bg: "#fef2f2", border: "#fca5a5" },
+      cuti:    { label: "Cuti",      color: "#eab308", bg: "#fef08a", border: "#eab308" }
+    };
+
+    const STORAGE_KEY = "kalender_abadi_profiles_v1";
+    const SYNC_STORAGE_KEY = "kalender_kemenag_packs_v1";
+
+    let appStore = {
+      activeProfile: "Keluarga",
+      profiles: { "Keluarga": {}, "Pribadi": {}, "Kantor": {} }
+    };
+    let syncedYearPacks = {}; // Data paket tahun dari upload JSON atau fetch ./kemenag-data.json
+    let mergedExactAnchors = []; // Gabungan anchor terurut secara kronologis
+
+    function parseIsoUtc(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return Date.UTC(y, m - 1, d);
+    }
+
+    function getMergedYearData(year) {
+      return syncedYearPacks[year] || EXACT_YEAR_DATA[year] || null;
+    }
+
+    function rebuildMergedAnchors() {
+      const allYears = new Set([
+        ...Object.keys(EXACT_YEAR_DATA).map(Number),
+        ...Object.keys(syncedYearPacks).map(Number)
+      ]);
+      const mapByDate = new Map();
+      Array.from(allYears).sort((a, b) => a - b).forEach(yr => {
+        const pack = getMergedYearData(yr);
+        if (pack && Array.isArray(pack.hijriAnchors)) {
+          pack.hijriAnchors.forEach(a => {
+            if (a.date && a.hijriMonth >= 1 && a.hijriMonth <= 12 && a.hijriYear) {
+              mapByDate.set(a.date, {
+                utc: parseIsoUtc(a.date),
+                date: a.date,
+                monthIdx: Number(a.hijriMonth) - 1,
+                year: Number(a.hijriYear)
+              });
+            }
+          });
+        }
+      });
+      mergedExactAnchors = Array.from(mapByDate.values()).sort((a, b) => a.utc - b.utc);
+    }
+
+    function loadAllStores() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.profiles && Object.keys(parsed.profiles).length > 0) appStore = parsed;
+        }
+      } catch (_) {}
+      try {
+        const rawSync = localStorage.getItem(SYNC_STORAGE_KEY);
+        if (rawSync) {
+          const parsedSync = JSON.parse(rawSync);
+          if (parsedSync && typeof parsedSync === "object") syncedYearPacks = parsedSync;
+        }
+      } catch (_) {}
+      rebuildMergedAnchors();
+    }
+
+    function saveStore() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appStore)); } catch (_) {}
+    }
+
+    function saveSyncedPacks() {
+      try { localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(syncedYearPacks)); } catch (_) {}
+      rebuildMergedAnchors();
+    }
+
+    // Jika di-host di GitHub Pages & terdapat kemenag-data.json di folder yang sama, muat otomatis
+    async function tryAutoFetchGitHubJson() {
+      if (location.protocol === "file:") return;
+      try {
+        const res = await fetch("./kemenag-data.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (importKemenagJsonObject(json, false)) {
+          renderWorkspace();
+        }
+      } catch (_) {
+        // Diamkan jika kemenag-data.json belum ada di repositori
+      }
+    }
+
+    function importKemenagJsonObject(rawObj, persist = true) {
+      let importedYears = [];
+      const normalizePack = (yr, pack) => {
+        if (!pack || typeof pack !== "object") return false;
+        const cleanPack = {
+          source: pack.source || `Sinkron JSON Kemenag ${yr}`,
+          hijriAnchors: Array.isArray(pack.hijriAnchors) ? pack.hijriAnchors : [],
+          holidays: pack.holidays && typeof pack.holidays === "object" ? pack.holidays : {},
+          cuti: pack.cuti && typeof pack.cuti === "object" ? pack.cuti : {},
+          notesExtra: pack.notesExtra && typeof pack.notesExtra === "object" ? pack.notesExtra : {}
+        };
+        syncedYearPacks[Number(yr)] = cleanPack;
+        importedYears.push(Number(yr));
+        return true;
+      };
+
+      if (rawObj.year && (rawObj.hijriAnchors || rawObj.holidays || rawObj.cuti)) {
+        normalizePack(rawObj.year, rawObj);
+      } else if (rawObj.years && typeof rawObj.years === "object") {
+        Object.entries(rawObj.years).forEach(([yr, pack]) => {
+          if (/^\d{4}$/.test(yr)) normalizePack(yr, pack);
+        });
+      } else {
+        Object.entries(rawObj).forEach(([yr, pack]) => {
+          if (/^\d{4}$/.test(yr)) normalizePack(yr, pack);
+        });
+      }
+
+      if (importedYears.length > 0) {
+        if (persist) saveSyncedPacks();
+        else rebuildMergedAnchors();
+        return importedYears;
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 3. KALKULATOR HIJRIAH, JAWA, DAN LIBUR
+    // =========================================================================
+    function toArabicDigits(num) {
+      const map = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+      return String(num).replace(/\d/g, d => map[Number(d)]);
+    }
+
+    function tabularHijri(date) {
+      const d = date.getDate(), m = date.getMonth() + 1, y = date.getFullYear();
+      let jd = Math.floor((1461 * (y + 4800 + Math.floor((m - 14) / 12))) / 4)
+        + Math.floor((367 * (m - 2 - 12 * Math.floor((m - 14) / 12))) / 12)
+        - Math.floor((3 * Math.floor((y + 4900 + Math.floor((m - 14) / 12)) / 100)) / 4) + d - 32075;
+      let l = jd - 1948440 + 10632;
+      const n = Math.floor((l - 1) / 10631);
+      l = l - 10631 * n + 354;
+      const j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719))
+        + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+      l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50))
+        - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+      const hMonth = Math.floor((24 * l) / 709);
+      const hDay = l - Math.floor((709 * hMonth) / 24);
+      const hYear = 30 * n + j - 30;
+      return { day: hDay, monthIdx: Math.max(0, Math.min(11, hMonth - 1)), year: hYear, isExact: false };
+    }
+
+    let intlHijriFormatter = null;
+    try {
+      intlHijriFormatter = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+        day: "numeric", month: "numeric", year: "numeric"
+      });
+    } catch (_) { intlHijriFormatter = null; }
+
+    function getFallbackHijri(year, monthIdx, dateNum) {
+      const d = new Date(year, monthIdx, dateNum, 12, 0, 0);
+      if (intlHijriFormatter) {
+        try {
+          const parts = intlHijriFormatter.formatToParts(d);
+          const day = Number(parts.find(p => p.type === "day")?.value);
+          const mon = Number(parts.find(p => p.type === "month")?.value);
+          const yr = Number(parts.find(p => p.type === "year")?.value);
+          if (day && mon && yr) return { day, monthIdx: mon - 1, year: yr, isExact: false };
+        } catch (_) {}
+      }
+      return tabularHijri(d);
+    }
+
+    function getHijriInfo(year, monthIdx, dateNum) {
+      const utc = Date.UTC(year, monthIdx, dateNum);
+      // Cari anchor presisi terdekat di belakang/sama dengan tanggal ini (maksimal jarak 29 hari / 1 bulan Hijriah)
+      for (let i = mergedExactAnchors.length - 1; i >= 0; i--) {
+        const a = mergedExactAnchors[i];
+        if (a.utc <= utc) {
+          const diff = Math.round((utc - a.utc) / 86400000);
+          if (diff >= 0 && diff <= 29) {
+            return { day: 1 + diff, monthIdx: a.monthIdx, year: a.year, isExact: true };
+          }
+          break;
+        }
+      }
+      return getFallbackHijri(year, monthIdx, dateNum);
+    }
+
+    function getJawaYearLabel(hijriYear) {
+      const jYear = hijriYear + 512;
+      const windu = WINDU_YEAR_NAMES[((jYear - 1955) % 8 + 8) % 8];
+      return `${jYear} ${windu}`;
+    }
+
+    function getCurrentProfileEvents() {
+      if (!appStore.profiles[appStore.activeProfile]) appStore.profiles[appStore.activeProfile] = {};
+      return appStore.profiles[appStore.activeProfile];
+    }
+
+    function getDayInfo(year, monthIdx, dateNum) {
+      const utc = Date.UTC(year, monthIdx, dateNum);
+      const ref2027 = Date.UTC(2027, 0, 1);
+      const diffDays = Math.round((utc - ref2027) / 86400000);
+      const pasaran = PASARAN[((2 + diffDays) % 5 + 5) % 5];
+      const dow = new Date(year, monthIdx, dateNum).getDay();
+      const hijri = getHijriInfo(year, monthIdx, dateNum);
+
+      const mKey = monthIdx + 1; // 1-12
+      const yearPack = getMergedYearData(year);
+      const baseHoliday = yearPack
+        ? yearPack.holidays?.[mKey]?.[dateNum]
+        : FIXED_HOLIDAYS_DEFAULT[mKey]?.[dateNum];
+      const baseCuti = yearPack ? yearPack.cuti?.[mKey]?.[dateNum] : null;
+
+      const dateKey = `${year}-${String(mKey).padStart(2, "0")}-${String(dateNum).padStart(2, "0")}`;
+      const userEvents = getCurrentProfileEvents()[dateKey] || [];
+      const customHoliday = userEvents.find(e => e.type === "holiday");
+      const customCuti = userEvents.find(e => e.type === "cuti");
+      const personalOnly = userEvents.filter(e => e.type !== "holiday" && e.type !== "cuti");
+
+      return {
+        dateKey, dow, isSunday: dow === 0,
+        holidayLabel: customHoliday ? customHoliday.text : baseHoliday,
+        cutiLabel: customCuti ? customCuti.text : baseCuti,
+        isHoliday: Boolean(baseHoliday || customHoliday),
+        isCuti: Boolean(baseCuti || customCuti),
+        personalEvents: personalOnly,
+        allUserEvents: userEvents,
+        pasaran, hijri, hijriAr: toArabicDigits(hijri.day)
+      };
+    }
+
+    function getMonthMeta(year, monthIdx) {
+      const days = new Date(year, monthIdx + 1, 0).getDate();
+      const startDay = new Date(year, monthIdx, 1).getDay();
+      const hMonths = [], jMonths = [], hYears = new Set(), notesList = [];
+
+      for (let d = 1; d <= days; d++) {
+        const info = getDayInfo(year, monthIdx, d);
+        const hName = HIJRI_MONTHS_ID[info.hijri.monthIdx];
+        const jName = JAWA_MONTHS_ID[info.hijri.monthIdx];
+        if (!hMonths.includes(hName)) hMonths.push(hName);
+        if (!jMonths.includes(jName)) jMonths.push(jName);
+        hYears.add(info.hijri.year);
+
+        if (info.holidayLabel) notesList.push(`${d}: ${info.holidayLabel}`);
+        if (info.cutiLabel) notesList.push(`${d}: ${info.cutiLabel}`);
+        info.personalEvents.forEach(pe => notesList.push(`★ ${d}: ${pe.text}`));
+      }
+
+      const hYearArr = Array.from(hYears);
+      const hLabel = hYearArr.length > 1
+        ? `${hMonths[0]} ${hYearArr[0]}–${hMonths[hMonths.length - 1]} ${hYearArr[hYearArr.length - 1]} H`
+        : `${hMonths.join("–")} ${hYearArr[0]} H`;
+
+      const jStart = hYearArr[0] + 512, jEnd = hYearArr[hYearArr.length - 1] + 512;
+      const jLabel = jStart !== jEnd
+        ? `${jMonths[0]} ${jStart}–${jMonths[jMonths.length - 1]} ${jEnd}`
+        : `${jMonths.join("–")} ${jStart}`;
+
+      const extra = getMergedYearData(year)?.notesExtra?.[monthIdx + 1];
+      if (extra) notesList.push(extra);
+
+      return {
+        name: MONTH_NAMES[monthIdx], days, startDay,
+        alt: `${hLabel} / ${jLabel}`,
+        note: notesList.length ? notesList.join(" · ") : "Tidak ada tanggal merah"
+      };
+    }
+
+    function countYearHolidays(year) {
+      let hol = 0, cuti = 0;
+      for (let m = 0; m < 12; m++) {
+        const days = new Date(year, m + 1, 0).getDate();
+        for (let d = 1; d <= days; d++) {
+          const info = getDayInfo(year, m, d);
+          if (info.holidayLabel) hol++;
+          if (info.cutiLabel) cuti++;
+        }
+      }
+      return { hol, cuti };
+    }
+
+    function getYearSubtitle(year) {
+      const startH = getHijriInfo(year, 0, 1).year;
+      const endH = getHijriInfo(year, 11, 31).year;
+      const hijriRange = startH === endH ? `${startH} H` : `${startH}–${endH} H`;
+      const jawaStart = getJawaYearLabel(startH), jawaEnd = getJawaYearLabel(endH);
+      const jawaRange = jawaStart === jawaEnd ? jawaStart : `${jawaStart} – ${jawaEnd}`;
+      const sakaYear = year - 78;
+      const pack = getMergedYearData(year);
+      const counts = countYearHolidays(year);
+
+      if (pack) {
+        return `${counts.hol} Libur Nasional · ${counts.cuti} Cuti Bersama · Hijriah ${hijriRange} · Jawa ${jawaRange} · Saka ${sakaYear}`;
+      }
+      return `Kalender Perpetual (${counts.hol} Libur Tetap) · Hijriah ${hijriRange} · Jawa ${jawaRange} · Saka ${sakaYear}`;
+    }
+
+    // =========================================================================
+    // 4. TEMA, ANALISIS FOTO, DAN KOLASE
+    // =========================================================================
+    const THEMES = {
+      navy: { bgPage: "#f8fafc", heroStart: "#0f294a", heroEnd: "#1e4b85", cardHead: "#0f294a", cardHeadText: "#ffffff", accent: "#e0aa3e", accentSoft: "#fef3c7", border: "#cbd5e1", heroText: "#ffffff", heroSub: "#dbeafe" },
+      merahputih: { bgPage: "#fffaf9", heroStart: "#991b1b", heroEnd: "#dc2626", cardHead: "#b91c1c", cardHeadText: "#ffffff", accent: "#fbbf24", accentSoft: "#fee2e2", border: "#fecaca", heroText: "#ffffff", heroSub: "#fee2e2" },
+      hijau: { bgPage: "#f6faf7", heroStart: "#14532d", heroEnd: "#15803d", cardHead: "#166534", cardHeadText: "#ffffff", accent: "#d9a441", accentSoft: "#dcfce7", border: "#bbf7d0", heroText: "#ffffff", heroSub: "#dcfce7" },
+      pastel: { bgPage: "#fdf8f6", heroStart: "#6d4c7d", heroEnd: "#a86c8c", cardHead: "#7c527a", cardHeadText: "#ffffff", accent: "#f7b267", accentSoft: "#fce7f3", border: "#e9d5ff", heroText: "#ffffff", heroSub: "#fae8ff" },
+      monokrom: { bgPage: "#f8fafc", heroStart: "#111827", heroEnd: "#374151", cardHead: "#1f2937", cardHeadText: "#ffffff", accent: "#d1d5db", accentSoft: "#f3f4f6", border: "#d1d5db", heroText: "#ffffff", heroSub: "#e5e7eb" },
+      ceria: { bgPage: "#fffdf5", heroStart: "#0284c7", heroEnd: "#0d9488", cardHead: "#0369a1", cardHeadText: "#ffffff", accent: "#f59e0b", accentSoft: "#e0f2fe", border: "#bae6fd", heroText: "#ffffff", heroSub: "#e0f2fe" }
+    };
+
+    let autoThemePalette = { ...THEMES.navy };
+    let uploadedPhotos = [];
+    let currentYear = 2027;
+    let modalActiveDateKey = null;
+
+    function getActiveTheme() {
+      const sel = document.getElementById("themeSelect").value;
+      return sel === "auto" ? autoThemePalette : (THEMES[sel] || THEMES.navy);
+    }
+
+    function applyThemeVariables() {
+      const t = getActiveTheme();
+      const root = document.documentElement.style;
+      root.setProperty("--bg-page", t.bgPage);
+      root.setProperty("--bg-hero", `linear-gradient(135deg, ${t.heroStart} 0%, ${t.heroEnd} 100%)`);
+      root.setProperty("--bg-card-head", t.cardHead);
+      root.setProperty("--text-card-head", t.cardHeadText);
+      root.setProperty("--accent", t.accent);
+      root.setProperty("--accent-soft", t.accentSoft);
+      root.setProperty("--border-color", t.border);
+      root.setProperty("--hero-text", t.heroText);
+      root.setProperty("--hero-sub", t.heroSub);
+    }
+
+    const rgbToHex = (r, g, b) => "#" + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+    const darken = (r, g, b, f) => rgbToHex(r * f, g * f, b * f);
+    const lighten = (r, g, b, m) => rgbToHex(r + (255 - r) * m, g + (255 - g) * m, b + (255 - b) * m);
+
+    function analyzePhotosAndUpdateAutoTheme() {
+      if (uploadedPhotos.length === 0) {
+        autoThemePalette = { ...THEMES.navy };
+        document.getElementById("analysisInfo").textContent =
+          "Klik tanggal mana saja untuk menandai acara pribadi. Gunakan tombol Sinkron Paket Tahun Kemenag untuk update data 2028+.";
+        return;
+      }
+      let pCnt = 0, lCnt = 0, sCnt = 0, sumR = 0, sumG = 0, sumB = 0, cnt = 0;
+      const c = document.createElement("canvas"); c.width = 40; c.height = 40;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      for (const p of uploadedPhotos) {
+        if (p.orient === "portrait") pCnt++; else if (p.orient === "landscape") lCnt++; else sCnt++;
+        ctx.clearRect(0, 0, 40, 40); ctx.drawImage(p.img, 0, 0, 40, 40);
+        const data = ctx.getImageData(0, 0, 40, 40).data;
+        for (let i = 0; i < data.length; i += 16) {
+          const r = data[i], g = data[i + 1], b = data[i + 2], lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (lum > 25 && lum < 235) { sumR += r; sumG += g; sumB += b; cnt++; }
+        }
+      }
+      if (cnt > 0) {
+        const avgR = sumR / cnt, avgG = sumG / cnt, avgB = sumB / cnt;
+        autoThemePalette = {
+          bgPage: lighten(avgR, avgG, avgB, 0.92), heroStart: darken(avgR, avgG, avgB, 0.48),
+          heroEnd: darken(avgR, avgG, avgB, 0.72), cardHead: darken(avgR, avgG, avgB, 0.55),
+          cardHeadText: "#ffffff", accent: "#f5b841", accentSoft: lighten(avgR, avgG, avgB, 0.82),
+          border: lighten(avgR, avgG, avgB, 0.65), heroText: "#ffffff", heroSub: "#f1f5f9"
+        };
+      }
+      const parts = [];
+      if (lCnt) parts.push(`${lCnt} Landscape`);
+      if (pCnt) parts.push(`${pCnt} Portrait`);
+      if (sCnt) parts.push(`${sCnt} Persegi`);
+      document.getElementById("analysisInfo").textContent =
+        `Analisis: ${uploadedPhotos.length} foto (${parts.join(", ")}) · Palet & kolase disesuaikan otomatis.`;
+    }
+
+    function getCollageGridSpec(photos) {
+      const n = photos.length;
+      if (n === 1) return { cols: 1, rows: 1, slots: [{ c: "1 / 2", r: "1 / 2" }] };
+      if (n === 2) return { cols: 2, rows: 1, slots: [{ c: "1 / 2", r: "1 / 2" }, { c: "2 / 3", r: "1 / 2" }] };
+      if (n === 3) {
+        if (photos[0].orient === "portrait") {
+          return { cols: 2, rows: 2, slots: [{ c: "1 / 2", r: "1 / 3" }, { c: "2 / 3", r: "1 / 2" }, { c: "2 / 3", r: "2 / 3" }] };
+        }
+        return { cols: 3, rows: 1, slots: [{ c: "1 / 2", r: "1 / 2" }, { c: "2 / 3", r: "1 / 2" }, { c: "3 / 4", r: "1 / 2" }] };
+      }
+      if (n === 4) {
+        const twoRows = photos[0].orient === "landscape" && photos[1].orient === "landscape";
+        return twoRows
+          ? { cols: 2, rows: 2, slots: [{ c: "1/2", r: "1/2" }, { c: "2/3", r: "1/2" }, { c: "1/2", r: "2/3" }, { c: "2/3", r: "2/3" }] }
+          : { cols: 4, rows: 1, slots: [{ c: "1/2", r: "1/2" }, { c: "2/3", r: "1/2" }, { c: "3/4", r: "1/2" }, { c: "4/5", r: "1/2" }] };
+      }
+      if (n === 5) {
+        return { cols: 6, rows: 2, slots: [{ c: "1/3", r: "1/2" }, { c: "3/5", r: "1/2" }, { c: "5/7", r: "1/2" }, { c: "1/4", r: "2/3" }, { c: "4/7", r: "2/3" }] };
+      }
+      if (n === 6) {
+        return { cols: 3, rows: 2, slots: [{ c: "1/2", r: "1/2" }, { c: "2/3", r: "1/2" }, { c: "3/4", r: "1/2" }, { c: "1/2", r: "2/3" }, { c: "2/3", r: "2/3" }, { c: "3/4", r: "2/3" }] };
+      }
+      const cols = Math.min(4, Math.ceil(Math.sqrt(n * 1.5))), rows = Math.ceil(n / cols);
+      return {
+        cols, rows,
+        slots: photos.map((_, idx) => ({ c: `${(idx % cols) + 1} / ${(idx % cols) + 2}`, r: `${Math.floor(idx / cols) + 1} / ${Math.floor(idx / cols) + 2}` }))
+      };
+    }
+
+    // =========================================================================
+    // 5. RENDER DOM HALAMAN A3
+    // =========================================================================
+    function renderProfileSelect() {
+      const sel = document.getElementById("profileSelect");
+      sel.innerHTML = "";
+      Object.keys(appStore.profiles).forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        const count = Object.values(appStore.profiles[name]).reduce((s, arr) => s + arr.length, 0);
+        opt.textContent = `${name} (${count})`;
+        if (name === appStore.activeProfile) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderPhotoStrip() {
+      const strip = document.getElementById("photoStrip");
+      if (uploadedPhotos.length === 0) { strip.style.display = "none"; strip.innerHTML = ""; return; }
+      strip.style.display = "flex";
+      strip.innerHTML = `<strong style="font-size:12px;margin-right:4px;">Fokus Foto:</strong>`;
+      uploadedPhotos.forEach((p, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "photo-chip";
+        chip.innerHTML = `
+          <img src="${p.dataUrl}" alt="">
+          <span>#${idx + 1} (${p.orient})</span>
+          <select>
+            <option value="center" ${p.pos === "center" ? "selected" : ""}>Tengah</option>
+            <option value="top" ${p.pos === "top" ? "selected" : ""}>Atas (Wajah)</option>
+            <option value="bottom" ${p.pos === "bottom" ? "selected" : ""}>Bawah</option>
+          </select>
+          <button title="Hapus">×</button>
+        `;
+        chip.querySelector("select").addEventListener("change", e => { p.pos = e.target.value; renderWorkspace(); });
+        chip.querySelector("button").addEventListener("click", () => {
+          uploadedPhotos.splice(idx, 1); analyzePhotosAndUpdateAutoTheme(); renderPhotoStrip(); renderWorkspace();
+        });
+        strip.appendChild(chip);
+      });
+    }
+
+    function buildMonthCard(year, monthIdx) {
+      const m = getMonthMeta(year, monthIdx);
+      const card = document.createElement("div");
+      card.className = "month-card";
+
+      const head = document.createElement("div");
+      head.className = "month-head";
+      head.innerHTML = `<div class="month-name">${m.name} ${year}</div><div class="month-alt">${m.alt}</div>`;
+      card.appendChild(head);
+
+      const wk = document.createElement("div");
+      wk.className = "weekdays";
+      wk.innerHTML = WEEKDAYS.map(w => `<div>${w}</div>`).join("");
+      card.appendChild(wk);
+
+      const grid = document.createElement("div");
+      grid.className = "days-grid";
+
+      for (let i = 0; i < m.startDay; i++) {
+        const empty = document.createElement("div"); empty.className = "day-cell empty"; grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= m.days; d++) {
+        const info = getDayInfo(year, monthIdx, d);
+        const cell = document.createElement("div");
+        let cls = "day-cell";
+        if (info.isSunday) cls += " is-sunday";
+        if (info.isHoliday) cls += " is-holiday";
+        else if (info.isCuti) cls += " is-cuti";
+        else if (info.personalEvents.length > 0) cls += ` has-personal-${info.personalEvents[0].type}`;
+        cell.className = cls;
+
+        const tips = [];
+        if (info.holidayLabel) tips.push(info.holidayLabel);
+        if (info.cutiLabel) tips.push(info.cutiLabel);
+        info.personalEvents.forEach(e => tips.push(`★ ${e.text}`));
+        cell.title = tips.length ? `${tips.join(" | ")} (Klik edit)` : `${d} ${m.name} ${year} (${info.pasaran}) — Klik untuk menandai`;
+
+        const dotsHtml = info.personalEvents.slice(0, 3)
+          .map(e => `<span class="event-dot" style="background:${CATEGORY_META[e.type].color}"></span>`).join("");
+
+        cell.innerHTML = `
+          <div class="day-top">
+            <span class="masehi-num">${d}</span>
+            <span class="hijri-num">${info.hijriAr}</span>
+          </div>
+          <div class="day-bottom">
+            <span class="pasaran-txt">${info.pasaran}</span>
+            ${dotsHtml}
+          </div>
+        `;
+        cell.addEventListener("click", () => openEventModal(year, monthIdx, d));
+        grid.appendChild(cell);
+      }
+
+      const totalCells = m.startDay + m.days;
+      const rem = Math.ceil(totalCells / 7) * 7 - totalCells;
+      for (let i = 0; i < rem; i++) {
+        const empty = document.createElement("div"); empty.className = "day-cell empty"; grid.appendChild(empty);
+      }
+      card.appendChild(grid);
+
+      const notes = document.createElement("div");
+      notes.className = "month-notes" + (m.note === "Tidak ada tanggal merah" ? " no-holiday" : "");
+      notes.textContent = m.note; notes.title = m.note;
+      card.appendChild(notes);
+
+      return card;
+    }
+
+    function renderWorkspace() {
+      applyThemeVariables();
+      renderProfileSelect();
+
+      const ws = document.getElementById("workspace");
+      ws.innerHTML = "";
+
+      const period = Number(document.getElementById("periodSelect").value);
+      const titleRaw = document.getElementById("titleInput").value.trim() || `Kalender ${currentYear}`;
+      const ornament = document.getElementById("ornamentSelect").value;
+      const subtitle = getYearSubtitle(currentYear);
+
+      const exactPack = getMergedYearData(currentYear);
+      document.getElementById("yearHintInfo").textContent = exactPack
+        ? `Tahun ${currentYear} (Profil: ${appStore.activeProfile}) · Presisi Aktif: ${exactPack.source}`
+        : `Tahun ${currentYear} (Profil: ${appStore.activeProfile}) · Mode Hisab Otomatis (Klik "Sinkron Paket Tahun Kemenag" untuk unggah JSON presisi)`;
+
+      const chunks = [];
+      for (let i = 0; i < 12; i += period) chunks.push(Array.from({ length: period }, (_, k) => i + k));
+
+      chunks.forEach((monthIndices, pageIdx) => {
+        const page = document.createElement("div");
+        page.className = "a3-page";
+
+        const hero = document.createElement("div");
+        hero.className = "hero-section";
+        const ornLayer = document.createElement("div");
+        ornLayer.className = `ornament-layer orn-${ornament}`;
+        hero.appendChild(ornLayer);
+
+        const header = document.createElement("div");
+        header.className = "hero-header";
+        const formattedTitle = titleRaw.replace(new RegExp(`(${currentYear})`), '<span class="year-accent">$1</span>');
+        const badgeLabel = chunks.length > 1
+          ? `${MONTH_NAMES[monthIndices[0]]}${monthIndices.length > 1 ? " – " + MONTH_NAMES[monthIndices[monthIndices.length - 1]] : ""} ${currentYear}`
+          : `EDISI ${currentYear} · ${appStore.activeProfile.toUpperCase()}`;
+
+        header.innerHTML = `
+          <div>
+            <div class="hero-title">${formattedTitle}</div>
+            <div class="hero-subtitle">${subtitle}</div>
+          </div>
+          <div class="hero-badge">${badgeLabel}</div>
+        `;
+        hero.appendChild(header);
+
+        const collage = document.createElement("div");
+        collage.className = "collage-area";
+
+        if (uploadedPhotos.length === 0) {
+          const drop = document.createElement("div");
+          drop.className = "drop-placeholder";
+          drop.innerHTML = `
+            <h3>📸 Klik atau Seret Foto Anda ke Sini</h3>
+            <p>Pilih 1 atau beberapa foto dari komputer — tata letak kolase dan tema warna otomatis menyesuaikan.</p>
+          `;
+          drop.addEventListener("click", () => document.getElementById("photoInput").click());
+          setupDropZone(drop);
+          collage.appendChild(drop);
+        } else {
+          const spec = getCollageGridSpec(uploadedPhotos);
+          collage.style.gridTemplateColumns = `repeat(${spec.cols}, minmax(0, 1fr))`;
+          collage.style.gridTemplateRows = `repeat(${spec.rows}, minmax(0, 1fr))`;
+          uploadedPhotos.forEach((p, idx) => {
+            const slot = document.createElement("div");
+            slot.className = "photo-slot";
+            slot.style.gridColumn = spec.slots[idx].c;
+            slot.style.gridRow = spec.slots[idx].r;
+            const img = document.createElement("img");
+            img.src = p.dataUrl;
+            img.style.objectPosition = p.pos === "top" ? "50% 18%" : p.pos === "bottom" ? "50% 82%" : "50% 50%";
+            slot.appendChild(img);
+            collage.appendChild(slot);
+          });
+          setupDropZone(hero);
+        }
+        hero.appendChild(collage);
+        page.appendChild(hero);
+
+        const calSec = document.createElement("div");
+        calSec.className = "calendar-section";
+        const grid = document.createElement("div");
+        grid.className = `months-grid grid-${period}`;
+        monthIndices.forEach(mIdx => grid.appendChild(buildMonthCard(currentYear, mIdx)));
+        calSec.appendChild(grid);
+
+        const footer = document.createElement("div");
+        footer.className = "calendar-footer";
+        footer.innerHTML = `
+          <div class="legend-dots">
+            <span class="dot-item"><span class="dot-swatch" style="background:var(--holiday-red)"></span> Libur & Minggu</span>
+            <span class="dot-item"><span class="dot-swatch" style="background:var(--cuti-bg);border:1px solid var(--cuti-border)"></span> Cuti</span>
+            <span class="dot-item"><span class="dot-swatch" style="background:#2563eb;border-radius:50%"></span> Penanda Pribadi</span>
+            <span>· Angka Arab = Hijriah · PON/KLIWON = Pasaran Jawa</span>
+          </div>
+          <div>${chunks.length > 1 ? `Hal ${pageIdx + 1}/${chunks.length}` : `A3 Portrait · ${appStore.activeProfile}`}</div>
+        `;
+        calSec.appendChild(footer);
+        page.appendChild(calSec);
+        ws.appendChild(page);
+      });
+    }
+
+    // =========================================================================
+    // 6. MODAL PENANDA TANGGAL & MODAL SINKRON KEMENAG (.JSON)
+    // =========================================================================
+    function openEventModal(year, monthIdx, dateNum) {
+      const info = getDayInfo(year, monthIdx, dateNum);
+      modalActiveDateKey = info.dateKey;
+      document.getElementById("modalDateTitle").textContent = `${WEEKDAYS[info.dow]}, ${dateNum} ${MONTH_NAMES[monthIdx]} ${year}`;
+      document.getElementById("modalDateMeta").innerHTML =
+        `<strong>Pasaran:</strong> ${info.pasaran} · <strong>Hijriah:</strong> ${info.hijri.day} ${HIJRI_MONTHS_ID[info.hijri.monthIdx]} ${info.hijri.year} H`
+        + (info.hijri.isExact ? " (Presisi)" : " (Hisab)")
+        + (info.holidayLabel ? `<br><strong>Libur:</strong> ${info.holidayLabel}` : "");
+      document.getElementById("eventTextInput").value = "";
+      renderModalEventList();
+      document.getElementById("eventModal").classList.add("open");
+      document.getElementById("eventTextInput").focus();
+    }
+
+    function renderModalEventList() {
+      const listEl = document.getElementById("modalEventList");
+      const events = getCurrentProfileEvents()[modalActiveDateKey] || [];
+      if (events.length === 0) {
+        listEl.innerHTML = `<div style="font-size:12px;color:#94a3b8;font-style:italic;">Belum ada penanda khusus di tanggal ini.</div>`;
+        return;
+      }
+      listEl.innerHTML = "";
+      events.forEach((ev, idx) => {
+        const meta = CATEGORY_META[ev.type] || CATEGORY_META.blue;
+        const item = document.createElement("div");
+        item.className = "event-item";
+        item.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="event-tag" style="background:${meta.color}">${meta.label}</span>
+            <span>${ev.text}</span>
+          </div>
+          <button class="event-del">Hapus</button>
+        `;
+        item.querySelector("button").addEventListener("click", () => {
+          events.splice(idx, 1);
+          if (events.length === 0) delete getCurrentProfileEvents()[modalActiveDateKey];
+          saveStore(); renderModalEventList(); renderWorkspace();
+        });
+        listEl.appendChild(item);
+      });
+    }
+
+    document.getElementById("saveEventBtn").addEventListener("click", () => {
+      const text = document.getElementById("eventTextInput").value.trim();
+      const type = document.getElementById("eventTypeSelect").value;
+      if (!text || !modalActiveDateKey) return;
+      const storeEvents = getCurrentProfileEvents();
+      if (!storeEvents[modalActiveDateKey]) storeEvents[modalActiveDateKey] = [];
+      storeEvents[modalActiveDateKey].push({ text, type });
+      saveStore();
+      document.getElementById("eventTextInput").value = "";
+      renderModalEventList(); renderWorkspace();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("eventModal").classList.remove("open"));
+    document.getElementById("eventModal").addEventListener("click", e => { if (e.target.id === "eventModal") e.target.classList.remove("open"); });
+
+    // Modal Sinkron Kemenag
+    function renderSyncedYearsList() {
+      const listEl = document.getElementById("syncedYearsList");
+      listEl.innerHTML = "";
+      const allYears = Array.from(new Set([
+        ...Object.keys(EXACT_YEAR_DATA).map(Number),
+        ...Object.keys(syncedYearPacks).map(Number)
+      ])).sort((a, b) => a - b);
+
+      allYears.forEach(yr => {
+        const isUserSynced = Boolean(syncedYearPacks[yr]);
+        const pack = getMergedYearData(yr);
+        const item = document.createElement("div");
+        item.className = "event-item";
+        item.innerHTML = `
+          <div>
+            <strong>${yr}</strong> · <span style="font-size:11.5px;color:#475569;">${pack.source} (${pack.hijriAnchors?.length || 0} titik awal Hijriah)</span>
+          </div>
+          ${isUserSynced
+            ? `<button class="event-del">Hapus Sinkron</button>`
+            : `<span class="event-tag" style="background:#0f294a">Bawaan</span>`}
+        `;
+        if (isUserSynced) {
+          item.querySelector("button").addEventListener("click", () => {
+            delete syncedYearPacks[yr];
+            saveSyncedPacks();
+            renderSyncedYearsList();
+            renderWorkspace();
+          });
+        }
+        listEl.appendChild(item);
+      });
+    }
+
+    document.getElementById("openSyncModalBtn").addEventListener("click", () => {
+      document.getElementById("tplYearLabel").textContent = currentYear === 2027 ? 2028 : currentYear;
+      renderSyncedYearsList();
+      document.getElementById("syncModal").classList.add("open");
+    });
+    document.getElementById("closeSyncModalBtn").addEventListener("click", () => document.getElementById("syncModal").classList.remove("open"));
+    document.getElementById("syncModal").addEventListener("click", e => { if (e.target.id === "syncModal") e.target.classList.remove("open"); });
+
+    document.getElementById("kemenagJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const yrs = importKemenagJsonObject(parsed, true);
+          if (yrs && yrs.length) {
+            renderSyncedYearsList();
+            updateYear(yrs[0]);
+            alert(`Berhasil menyinkronkan data Kemenag untuk tahun: ${yrs.join(", ")}!`);
+          } else {
+            alert("Struktur JSON tidak dikenali. Gunakan format Template Tahun Kemenag.");
+          }
+        } catch (_) {
+          alert("File JSON tidak valid.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // Generator Template JSON (otomatis mengisi estimasi 12-13 hijriAnchors agar user tinggal koreksi jika perlu)
+    document.getElementById("downloadTemplateBtn").addEventListener("click", () => {
+      const targetYear = currentYear === 2027 ? 2028 : currentYear;
+      const anchors = [];
+      let prevMonth = -1;
+      // Mulai cek dari 1 Des tahun sebelumnya agar 1 Januari terkover
+      const start = new Date(Date.UTC(targetYear - 1, 11, 1));
+      const end = new Date(Date.UTC(targetYear, 11, 31));
+      for (let t = start.getTime(); t <= end.getTime(); t += 86400000) {
+        const dt = new Date(t);
+        const h = getFallbackHijri(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());
+        if (h.day === 1 || (prevMonth !== -1 && h.monthIdx !== prevMonth)) {
+          if (h.day === 1) {
+            const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+            anchors.push({
+              date: iso,
+              hijriMonth: h.monthIdx + 1,
+              hijriYear: h.year,
+              keterangan: `1 ${HIJRI_MONTHS_ID[h.monthIdx]} ${h.year} H`
+            });
+          }
+        }
+        prevMonth = h.monthIdx;
+      }
+
+      const templateObj = {
+        year: targetYear,
+        source: `Kemenag RI & SKB 3 Menteri ${targetYear}`,
+        hijriAnchors: anchors,
+        holidays: JSON.parse(JSON.stringify(FIXED_HOLIDAYS_DEFAULT)),
+        cuti: {},
+        notesExtra: {}
+      };
+      const blob = new Blob([JSON.stringify(templateObj, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `kemenag-${targetYear}.json`;
+      a.click();
+    });
+
+    // =========================================================================
+    // 7. HANDLER LAINNYA (TAHUN, PROFIL, FOTO)
+    // =========================================================================
+    function updateYear(newYear) {
+      const clamped = Math.max(1900, Math.min(2100, Number(newYear) || 2027));
+      const titleEl = document.getElementById("titleInput");
+      if (titleEl.value.trim() === `Kalender ${currentYear}` || !titleEl.value.trim()) {
+        titleEl.value = `Kalender ${clamped}`;
+      }
+      currentYear = clamped;
+      document.getElementById("yearInput").value = currentYear;
+      renderWorkspace();
+    }
+
+    document.getElementById("yearInput").addEventListener("change", e => updateYear(e.target.value));
+    document.getElementById("prevYearBtn").addEventListener("click", () => updateYear(currentYear - 1));
+    document.getElementById("nextYearBtn").addEventListener("click", () => updateYear(currentYear + 1));
+
+    document.getElementById("profileSelect").addEventListener("change", e => {
+      appStore.activeProfile = e.target.value; saveStore(); renderWorkspace();
+    });
+    document.getElementById("newProfileBtn").addEventListener("click", () => {
+      const name = prompt("Masukkan nama profil pengguna baru:");
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!appStore.profiles[clean]) appStore.profiles[clean] = {};
+      appStore.activeProfile = clean; saveStore(); renderWorkspace();
+    });
+
+    document.getElementById("exportDataBtn").addEventListener("click", () => {
+      const payload = { profile: appStore.activeProfile, exportedAt: new Date().toISOString(), events: getCurrentProfileEvents() };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `catatan-kalender-${appStore.activeProfile.toLowerCase().replace(/\s+/g, "-")}.json`;
+      a.click();
+    });
+
+    document.getElementById("importDataInput").addEventListener("change", e => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed?.events && typeof parsed.events === "object") {
+            const targetProfile = parsed.profile || appStore.activeProfile;
+            if (!appStore.profiles[targetProfile]) appStore.profiles[targetProfile] = {};
+            Object.assign(appStore.profiles[targetProfile], parsed.events);
+            appStore.activeProfile = targetProfile; saveStore(); renderWorkspace();
+            alert(`Berhasil mengimpor catatan ke profil "${targetProfile}"!`);
+          }
+        } catch (_) { alert("Format file JSON catatan tidak valid."); }
+      };
+      reader.readAsText(file); e.target.value = "";
+    });
+
+    function handleFiles(fileList) {
+      const files = Array.from(fileList).filter(f => f.type.startsWith("image/"));
+      if (!files.length) return;
+      let loaded = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const ratio = img.width / img.height;
+            const orient = ratio > 1.12 ? "landscape" : ratio < 0.89 ? "portrait" : "persegi";
+            uploadedPhotos.push({
+              id: Math.random().toString(36).slice(2), name: file.name, dataUrl: ev.target.result,
+              img, w: img.width, h: img.height, orient, pos: orient === "portrait" ? "top" : "center"
+            });
+            loaded++;
+            if (loaded === files.length) { analyzePhotosAndUpdateAutoTheme(); renderPhotoStrip(); renderWorkspace(); }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setupDropZone(el) {
+      el.addEventListener("dragover", e => { e.preventDefault(); el.classList.add("dragover"); });
+      el.addEventListener("dragleave", () => el.classList.remove("dragover"));
+      el.addEventListener("drop", e => {
+        e.preventDefault(); el.classList.remove("dragover");
+        if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
+      });
+    }
+
+    document.getElementById("photoInput").addEventListener("change", e => { handleFiles(e.target.files); e.target.value = ""; });
+    document.getElementById("clearPhotosBtn").addEventListener("click", () => {
+      uploadedPhotos = []; analyzePhotosAndUpdateAutoTheme(); renderPhotoStrip(); renderWorkspace();
+    });
+    ["themeSelect", "ornamentSelect", "periodSelect"].forEach(id => document.getElementById(id).addEventListener("change", renderWorkspace));
+    document.getElementById("titleInput").addEventListener("input", renderWorkspace);
+
+    // =========================================================================
+    // 8. EKSPOR GAMBAR HD PNG A3 (2970 × 4200 px)
+    // =========================================================================
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    function drawCoverImage(ctx, img, x, y, w, h, pos) {
+      const ir = img.width / img.height, br = w / h;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (ir > br) { sw = img.height * br; sx = (img.width - sw) / 2; }
+      else { sh = img.width / br; sy = (img.height - sh) * (pos === "top" ? 0.18 : pos === "bottom" ? 0.82 : 0.5); }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    function parseGridSpan(spanStr) {
+      const [a, b] = spanStr.split("/").map(s => Number(s.trim()));
+      return [a - 1, b - a];
+    }
+
+    function exportPageToPng(monthIndices, pageNum, totalPages) {
+      const W = 2970, H = 4200;
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      const t = getActiveTheme();
+      const titleRaw = document.getElementById("titleInput").value.trim() || `Kalender ${currentYear}`;
+      const ornament = document.getElementById("ornamentSelect").value;
+      const period = monthIndices.length;
+
+      ctx.fillStyle = t.bgPage; ctx.fillRect(0, 0, W, H);
+      const heroH = Math.round(H * 0.41);
+      const grad = ctx.createLinearGradient(0, 0, W, heroH);
+      grad.addColorStop(0, t.heroStart); grad.addColorStop(1, t.heroEnd);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, heroH);
+
+      if (ornament === "geometris") {
+        ctx.save(); ctx.fillStyle = t.accent; ctx.globalAlpha = 0.14;
+        for (let oy = 40; oy < heroH; oy += 110) for (let ox = 40; ox < W; ox += 110) {
+          ctx.beginPath(); ctx.arc(ox, oy, 7, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      } else if (ornament === "garis") {
+        ctx.save(); ctx.strokeStyle = t.accent; ctx.globalAlpha = 0.12; ctx.lineWidth = 3;
+        for (let d = -heroH; d < W + heroH; d += 70) { ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d + heroH, heroH); ctx.stroke(); }
+        ctx.restore();
+      }
+
+      const padX = 100, headerY = 80;
+      ctx.fillStyle = t.heroText; ctx.font = "800 112px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText(titleRaw, padX, headerY + 95);
+
+      ctx.fillStyle = t.heroSub; ctx.font = "500 32px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText(getYearSubtitle(currentYear), padX, headerY + 148, W - padX * 2 - 420);
+
+      const badgeLabel = totalPages > 1
+        ? `${MONTH_NAMES[monthIndices[0]]}${period > 1 ? " – " + MONTH_NAMES[monthIndices[period - 1]] : ""} ${currentYear}`
+        : `EDISI ${currentYear} · ${appStore.activeProfile.toUpperCase()}`;
+      ctx.font = "700 28px 'Segoe UI', Arial, sans-serif";
+      const bw = ctx.measureText(badgeLabel).width + 68, bx = W - padX - bw, by = headerY + 48;
+      roundRect(ctx, bx, by, bw, 64, 32);
+      ctx.fillStyle = t.accent; ctx.fill(); ctx.fillStyle = "#111827"; ctx.fillText(badgeLabel, bx + 34, by + 42);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(padX, headerY + 182); ctx.lineTo(W - padX, headerY + 182); ctx.stroke();
+
+      const colTop = headerY + 215, colH = heroH - colTop - 60, colW = W - padX * 2;
+      if (uploadedPhotos.length === 0) {
+        roundRect(ctx, padX, colTop, colW, colH, 36);
+        ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.setLineDash([18, 14]); ctx.lineWidth = 5; ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.font = "700 48px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText("Area Foto Kolase", W / 2, colTop + colH / 2); ctx.textAlign = "left";
+      } else {
+        const spec = getCollageGridSpec(uploadedPhotos), gap = 34;
+        const cellW = (colW - gap * (spec.cols - 1)) / spec.cols, cellH = (colH - gap * (spec.rows - 1)) / spec.rows;
+        uploadedPhotos.forEach((p, idx) => {
+          const [sc, spanC] = parseGridSpan(spec.slots[idx].c), [sr, spanR] = parseGridSpan(spec.slots[idx].r);
+          const fx = padX + sc * (cellW + gap), fy = colTop + sr * (cellH + gap);
+          const fw = spanC * cellW + (spanC - 1) * gap, fh = spanR * cellH + (spanR - 1) * gap;
+          ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.28)"; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10;
+          roundRect(ctx, fx, fy, fw, fh, 28); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.restore();
+          const padF = 16;
+          ctx.save(); roundRect(ctx, fx + padF, fy + padF, fw - padF * 2, fh - padF * 2, 18); ctx.clip();
+          drawCoverImage(ctx, p.img, fx + padF, fy + padF, fw - padF * 2, fh - padF * 2, p.pos);
+          ctx.restore();
+        });
+      }
+
+      const calTop = heroH + 48, footerH = 88, calH = H - calTop - footerH - 36, calW = W - 160, calX = 80;
+      const gridCols = period === 12 ? 3 : period === 4 ? 2 : 1;
+      const gridRows = period === 12 ? 4 : period === 4 ? 2 : period === 3 ? 3 : 1;
+      const mGap = period === 12 ? 32 : 48;
+      const mW = (calW - mGap * (gridCols - 1)) / gridCols, mH = (calH - mGap * (gridRows - 1)) / gridRows;
+
+      monthIndices.forEach((mIdx, idx) => {
+        const m = getMonthMeta(currentYear, mIdx), mc = idx % gridCols, mr = Math.floor(idx / gridCols);
+        const mx = calX + mc * (mW + mGap), my = calTop + mr * (mH + mGap);
+
+        roundRect(ctx, mx, my, mW, mH, 24);
+        ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = t.border; ctx.lineWidth = 3; ctx.stroke();
+
+        ctx.save(); roundRect(ctx, mx, my, mW, mH, 24); ctx.clip();
+        const mhH = period === 12 ? 56 : period === 1 ? 110 : 72;
+        ctx.fillStyle = t.cardHead; ctx.fillRect(mx, my, mW, mhH);
+        ctx.fillStyle = t.cardHeadText;
+        ctx.font = `800 ${period === 12 ? 34 : period === 1 ? 64 : 44}px 'Segoe UI', Arial, sans-serif`;
+        ctx.fillText(`${m.name.toUpperCase()} ${currentYear}`, mx + 22, my + mhH * 0.67);
+
+        ctx.font = `500 ${period === 12 ? 18 : period === 1 ? 30 : 24}px 'Segoe UI', Arial, sans-serif`;
+        ctx.textAlign = "right"; ctx.fillText(m.alt, mx + mW - 20, my + mhH * 0.64, mW * 0.56); ctx.textAlign = "left";
+
+        const wkH = period === 12 ? 36 : period === 1 ? 68 : 48;
+        ctx.fillStyle = t.accentSoft; ctx.fillRect(mx, my + mhH, mW, wkH);
+        const dw = mW / 7;
+        ctx.font = `700 ${period === 12 ? 22 : period === 1 ? 38 : 28}px 'Segoe UI', Arial, sans-serif`;
+        ctx.textAlign = "center";
+        WEEKDAYS.forEach((w, wi) => {
+          ctx.fillStyle = wi === 0 ? "#dc2626" : "#1f2937";
+          ctx.fillText(w, mx + wi * dw + dw / 2, my + mhH + wkH * 0.72);
+        });
+
+        const noteH = period === 12 ? 54 : period === 1 ? 100 : 68, noteY = my + mH - noteH;
+        ctx.fillStyle = "#fafafa"; ctx.fillRect(mx, noteY, mW, noteH);
+        ctx.strokeStyle = t.border; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(mx, noteY); ctx.lineTo(mx + mW, noteY); ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = m.note === "Tidak ada tanggal merah" ? "#94a3b8" : "#334155";
+        ctx.font = `${m.note === "Tidak ada tanggal merah" ? "italic " : ""}${period === 12 ? 18 : period === 1 ? 31 : 24}px 'Segoe UI', Arial, sans-serif`;
+        ctx.fillText(m.note, mx + 18, noteY + noteH * 0.62, mW - 36);
+
+        const gridTop = my + mhH + wkH + 6, gridH = noteY - gridTop - 6;
+        const totalRows = Math.ceil((m.startDay + m.days) / 7), rh = gridH / totalRows;
+
+        for (let d = 1; d <= m.days; d++) {
+          const info = getDayInfo(currentYear, mIdx, d);
+          const posIdx = m.startDay + (d - 1), dc = posIdx % 7, dr = Math.floor(posIdx / 7);
+          const cx = mx + dc * dw + 4, cy = gridTop + dr * rh + 3, cw = dw - 8, ch = rh - 6;
+
+          if (info.isCuti) {
+            roundRect(ctx, cx, cy, cw, ch, 8); ctx.fillStyle = "#fef08a"; ctx.fill();
+            ctx.strokeStyle = "#eab308"; ctx.lineWidth = 2; ctx.stroke();
+          } else if (info.isHoliday) {
+            roundRect(ctx, cx, cy, cw, ch, 8); ctx.fillStyle = "#fef2f2"; ctx.fill();
+            ctx.strokeStyle = "rgba(220,38,38,0.35)"; ctx.lineWidth = 2; ctx.stroke();
+          } else if (info.personalEvents.length > 0) {
+            const pm = CATEGORY_META[info.personalEvents[0].type];
+            roundRect(ctx, cx, cy, cw, ch, 8); ctx.fillStyle = pm.bg; ctx.fill();
+            ctx.strokeStyle = pm.border; ctx.lineWidth = 2; ctx.stroke();
+          }
+
+          ctx.textAlign = "left";
+          ctx.fillStyle = info.isCuti ? "#854d0e" : (info.isSunday || info.isHoliday) ? "#dc2626" : "#1f2937";
+          ctx.font = `700 ${period === 12 ? 30 : period === 1 ? 72 : 42}px 'Segoe UI', Arial, sans-serif`;
+          ctx.fillText(String(d), cx + 8, cy + ch * 0.56);
+
+          ctx.textAlign = "right"; ctx.fillStyle = "#64748b";
+          ctx.font = `600 ${period === 12 ? 20 : period === 1 ? 42 : 28}px 'Segoe UI', Arial, sans-serif`;
+          ctx.fillText(info.hijriAr, cx + cw - 8, cy + ch * 0.45);
+
+          ctx.textAlign = "center"; ctx.fillStyle = info.isCuti ? "#854d0e" : "#64748b";
+          ctx.font = `700 ${period === 12 ? 15 : period === 1 ? 30 : 21}px 'Segoe UI', Arial, sans-serif`;
+          ctx.fillText(info.pasaran.toUpperCase(), cx + cw / 2, cy + ch * 0.87);
+
+          if (info.personalEvents.length > 0) {
+            const dotR = period === 12 ? 5.5 : period === 1 ? 11 : 7.5;
+            info.personalEvents.slice(0, 3).forEach((pe, di) => {
+              ctx.beginPath(); ctx.arc(cx + cw - 12 - di * (dotR * 2.4), cy + ch - 12, dotR, 0, Math.PI * 2);
+              ctx.fillStyle = CATEGORY_META[pe.type].color; ctx.fill();
+            });
+          }
+        }
+        ctx.restore();
+      });
+
+      const fy = H - 54;
+      ctx.strokeStyle = t.border; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(80, fy - 42); ctx.lineTo(W - 80, fy - 42); ctx.stroke();
+
+      ctx.textAlign = "left"; ctx.fillStyle = "#475569"; ctx.font = "600 24px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText("Merah = Libur & Minggu · Kuning = Cuti · Titik Warna = Penanda Pribadi · Angka Arab = Hijriah · PON/KLIWON = Pasaran Jawa", 80, fy);
+      ctx.textAlign = "right";
+      ctx.fillText(totalPages > 1 ? `Hal ${pageNum}/${totalPages}` : `Kalender ${currentYear} · ${appStore.activeProfile}`, W - 80, fy);
+
+      const link = document.createElement("a");
+      link.download = totalPages > 1 ? `Kalender-${currentYear}-A3-Hal-${pageNum}.png` : `Kalender-${currentYear}-A3-HD.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    document.getElementById("downloadPngBtn").addEventListener("click", () => {
+      const period = Number(document.getElementById("periodSelect").value);
+      const chunks = [];
+      for (let i = 0; i < 12; i += period) chunks.push(Array.from({ length: period }, (_, k) => i + k));
+      chunks.forEach((chunk, idx) => setTimeout(() => exportPageToPng(chunk, idx + 1, chunks.length), idx * 350));
+    });
+
+    // Inisialisasi
+    loadAllStores();
+    renderWorkspace();
+    tryAutoFetchGitHubJson();
+  </script>
+</body>
+</html>
