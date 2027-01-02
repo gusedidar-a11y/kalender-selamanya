@@ -337,25 +337,25 @@
     }
 
     .month-head {
-      background: var(--bg-card-head); color: var(--text-card-head); padding: 1.5mm 2.5mm;
+      background: var(--bg-card-head); color: var(--text-card-head); padding: 1.1mm 2.5mm;
       display: flex; justify-content: space-between; align-items: baseline; gap: 2mm;
     }
-    .month-name { font-size: 9.5pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
-    .month-alt { font-size: 5.5pt; opacity: 0.9; text-align: right; line-height: 1.15; }
+    .month-name { font-size: 10.5pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
+    .month-alt { font-size: 6.2pt; opacity: 0.9; text-align: right; line-height: 1.15; }
 
     .weekdays {
       display: grid; grid-template-columns: repeat(7, 1fr); background: var(--accent-soft);
-      border-bottom: 1px solid var(--border-color); text-align: center; font-size: 6pt; font-weight: 700; padding: 0.8mm 0;
+      border-bottom: 1px solid var(--border-color); text-align: center; font-size: 7pt; font-weight: 700; padding: 0.7mm 0;
     }
     .weekdays div:first-child { color: var(--holiday-red); }
 
     .days-grid {
       flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 1fr;
-      padding: 0.8mm; gap: 0.4mm;
+      padding: 0.7mm; gap: 0.3mm;
     }
 
     .day-cell {
-      border-radius: 1mm; padding: 0.4mm 0.6mm; display: flex; flex-direction: column;
+      border-radius: 1.2mm; padding: 0.25mm 0.5mm; display: flex; flex-direction: column;
       justify-content: space-between; align-items: center; position: relative;
       border: 0.5px solid transparent; cursor: pointer; transition: box-shadow 0.1s;
     }
@@ -363,15 +363,15 @@
     .day-cell.empty { background: transparent; cursor: default; }
 
     .day-top { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; line-height: 1; }
-    .masehi-num { font-size: 8.5pt; font-weight: 700; color: var(--text-main); }
-    .hijri-num { font-size: 5.7pt; color: var(--text-muted); font-weight: 600; direction: rtl; }
+    .masehi-num { font-size: 10pt; font-weight: 700; color: var(--text-main); }
+    .hijri-num { font-size: 6.6pt; color: var(--text-muted); font-weight: 600; direction: rtl; }
 
     .day-bottom { width: 100%; display: flex; justify-content: center; align-items: center; gap: 0.7mm; }
     .pasaran-txt {
-      font-size: 4.7pt; font-weight: 700; text-transform: uppercase;
-      color: var(--text-muted); letter-spacing: 0.1px; line-height: 1;
+      font-size: 5.2pt; font-weight: 700; text-transform: uppercase;
+      color: #475569; letter-spacing: 0.1px; line-height: 1;
     }
-    .event-dot { width: 1.5mm; height: 1.5mm; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .event-dot { width: 1.8mm; height: 1.8mm; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 
     .day-cell.is-sunday .masehi-num,
     .day-cell.is-holiday .masehi-num { color: var(--holiday-red); }
@@ -385,37 +385,56 @@
     .day-cell.has-personal-orange { background: #fff7ed; border-color: #fdba74; }
 
     .month-notes {
-      border-top: 1px solid var(--border-color); background: #fafafa; padding: 1mm 2mm;
-      font-size: 5.1pt; line-height: 1.25; color: #334155; min-height: 6.2mm;
+      border-top: 1px solid var(--border-color); background: #fafafa; padding: 0.8mm 2mm;
+      font-size: 5.6pt; line-height: 1.25; color: #334155; height: 5.4mm;
       display: flex; align-items: center; overflow: hidden;
     }
     .month-notes.no-holiday { color: #94a3b8; font-style: italic; }
 
-    .grid-4 .month-name { font-size: 13pt; }
-    .grid-4 .month-alt { font-size: 7.5pt; }
-    .grid-4 .weekdays { font-size: 8.5pt; padding: 1.5mm 0; }
-    .grid-4 .masehi-num { font-size: 13pt; }
-    .grid-4 .hijri-num { font-size: 8.5pt; }
-    .grid-4 .pasaran-txt { font-size: 7pt; }
-    .grid-4 .month-notes { font-size: 7.2pt; min-height: 9mm; padding: 1.5mm 3mm; }
-    .grid-4 .event-dot { width: 2.2mm; height: 2.2mm; }
+    .grid-4 .month-name { font-size: 14pt; }
+    .grid-4 .month-alt { font-size: 8pt; }
+    .grid-4 .weekdays { font-size: 9pt; padding: 1.3mm 0; }
+    .grid-4 .masehi-num { font-size: 16pt; }
+    .grid-4 .hijri-num { font-size: 10pt; }
+    .grid-4 .pasaran-txt { font-size: 8pt; }
+    .grid-4 .month-notes { font-size: 7.5pt; height: 8.6mm; padding: 1.4mm 3mm; }
+    .grid-4 .event-dot { width: 2.5mm; height: 2.5mm; }
 
-    .grid-3 .month-name { font-size: 12pt; }
-    .grid-3 .month-alt { font-size: 7.5pt; }
-    .grid-3 .weekdays { font-size: 8pt; padding: 1.2mm 0; }
-    .grid-3 .masehi-num { font-size: 11.5pt; }
-    .grid-3 .hijri-num { font-size: 8pt; }
-    .grid-3 .pasaran-txt { font-size: 6.5pt; }
-    .grid-3 .month-notes { font-size: 7.2pt; min-height: 7.5mm; }
+    .grid-3 { grid-template-columns: repeat(1, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4mm; }
+    .grid-3 .month-name { font-size: 14pt; }
+    .grid-3 .month-alt { font-size: 8pt; }
+    .grid-3 .weekdays { font-size: 9pt; padding: 1.1mm 0; }
+    .grid-3 .masehi-num { font-size: 14pt; }
+    .grid-3 .hijri-num { font-size: 10pt; }
+    .grid-3 .pasaran-txt { font-size: 7.5pt; }
+    .grid-3 .month-notes { font-size: 7.6pt; height: 7.6mm; }
 
-    .grid-1 .month-name { font-size: 20pt; }
-    .grid-1 .month-alt { font-size: 10pt; }
-    .grid-1 .weekdays { font-size: 11pt; padding: 2.5mm 0; }
-    .grid-1 .masehi-num { font-size: 22pt; }
-    .grid-1 .hijri-num { font-size: 13pt; }
-    .grid-1 .pasaran-txt { font-size: 10pt; }
-    .grid-1 .month-notes { font-size: 10pt; min-height: 13mm; padding: 2.5mm 4mm; }
-    .grid-1 .event-dot { width: 3.2mm; height: 3.2mm; }
+    .grid-6 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4mm; }
+    .grid-6 .month-name { font-size: 13pt; }
+    .grid-6 .month-alt { font-size: 7.5pt; }
+    .grid-6 .weekdays { font-size: 8.5pt; padding: 1.1mm 0; }
+    .grid-6 .masehi-num { font-size: 14pt; }
+    .grid-6 .hijri-num { font-size: 9pt; }
+    .grid-6 .pasaran-txt { font-size: 7.5pt; }
+    .grid-6 .month-notes { font-size: 7.5pt; height: 8mm; }
+    .grid-6 .event-dot { width: 2.2mm; height: 2.2mm; }
+
+    .grid-1 .month-name { font-size: 22pt; }
+    .grid-1 .month-alt { font-size: 11pt; }
+    .grid-1 .weekdays { font-size: 12pt; padding: 2.5mm 0; }
+    .grid-1 .masehi-num { font-size: 26pt; }
+    .grid-1 .hijri-num { font-size: 15pt; }
+    .grid-1 .pasaran-txt { font-size: 11.5pt; }
+    .grid-1 .month-notes { font-size: 11pt; height: 14mm; padding: 2.5mm 4mm; }
+    .grid-1 .event-dot { width: 3.6mm; height: 3.6mm; }
+
+    /* ===== GAYA PENUH WARNA (SATU WARNA KHAS PER BULAN) ===== */
+    .style-warna .month-card { border-color: var(--mc-border, var(--border-color)); border-radius: 3mm; box-shadow: 0 2px 7px rgba(0, 0, 0, 0.10); }
+    .style-warna .month-head { background: var(--mc-head, var(--bg-card-head)); }
+    .style-warna .weekdays { background: var(--mc-band, var(--accent-soft)); border-bottom-color: var(--mc-border, var(--border-color)); }
+    .style-warna .month-notes { background: var(--mc-tint, #fafafa); border-top-color: var(--mc-border, var(--border-color)); }
+    .style-warna .day-cell.is-sunday:not(.is-holiday):not(.is-cuti):not([class*="has-personal"]) { background: var(--mc-tint, #fef2f2); }
+    .style-warna .day-cell:hover:not(.empty) { box-shadow: inset 0 0 0 1.5px var(--mc-strong, #3b82f6); z-index: 2; }
 
     .calendar-footer {
       margin-top: 2.5mm; padding-top: 1.8mm; border-top: 1px solid var(--border-color);
@@ -532,6 +551,10 @@
             <option value="monokrom">Minimalis Monokrom</option>
             <option value="ceria">Ceria Hangat</option>
           </select>
+          <select id="styleSelect" title="Gaya Tampilan Kalender">
+            <option value="klasik">🎨 Gaya: Klasik Bersih</option>
+            <option value="warna">🌈 Gaya: Penuh Warna</option>
+          </select>
           <select id="ornamentSelect" title="Ornamen Area Foto">
             <option value="geometris">✨ Ornamen: Geometris</option>
             <option value="garis">✨ Ornamen: Garis Halus</option>
@@ -540,6 +563,7 @@
           <select id="periodSelect" title="Format Periode">
             <option value="12">📅 12 Bulan (1 Hal A3)</option>
             <option value="4">📅 Caturwulan (3 Hal A3)</option>
+            <option value="6">📅 Semesteran (2 Hal A3)</option>
             <option value="3">📅 Triwulan (4 Hal A3)</option>
             <option value="1">📅 Bulanan (12 Hal A3)</option>
           </select>
@@ -729,6 +753,22 @@
       holiday: { label: "Libur",     color: "#dc2626", bg: "#fef2f2", border: "#fca5a5" },
       cuti:    { label: "Cuti",      color: "#eab308", bg: "#fef08a", border: "#eab308" }
     };
+
+    // Palet warna khas per bulan untuk Gaya Penuh Warna (urut Januari–Desember)
+    const MONTH_COLORS = [
+      { h1: "#dc2626", h2: "#f87171", band: "#fee2e2", tint: "#fef2f2", border: "#fecaca" },
+      { h1: "#db2777", h2: "#f472b6", band: "#fce7f3", tint: "#fdf2f8", border: "#fbcfe8" },
+      { h1: "#ea580c", h2: "#fb923c", band: "#ffedd5", tint: "#fff7ed", border: "#fed7aa" },
+      { h1: "#d97706", h2: "#fbbf24", band: "#fef3c7", tint: "#fffbeb", border: "#fde68a" },
+      { h1: "#65a30d", h2: "#a3e635", band: "#ecfccb", tint: "#f7fee7", border: "#d9f99d" },
+      { h1: "#16a34a", h2: "#4ade80", band: "#dcfce7", tint: "#f0fdf4", border: "#bbf7d0" },
+      { h1: "#0d9488", h2: "#2dd4bf", band: "#ccfbf1", tint: "#f0fdfa", border: "#99f6e4" },
+      { h1: "#0284c7", h2: "#38bdf8", band: "#e0f2fe", tint: "#f0f9ff", border: "#bae6fd" },
+      { h1: "#2563eb", h2: "#60a5fa", band: "#dbeafe", tint: "#eff6ff", border: "#bfdbfe" },
+      { h1: "#7c3aed", h2: "#a78bfa", band: "#ede9fe", tint: "#f5f3ff", border: "#ddd6fe" },
+      { h1: "#c026d3", h2: "#e879f9", band: "#fae8ff", tint: "#fdf4ff", border: "#f5d0fe" },
+      { h1: "#e11d48", h2: "#fb7185", band: "#ffe4e6", tint: "#fff1f2", border: "#fecdd3" }
+    ];
 
     const STORAGE_KEY = "kalender_abadi_profiles_v1";
     const SYNC_STORAGE_KEY = "kalender_kemenag_packs_v1";
@@ -1119,6 +1159,13 @@
       const m = getMonthMeta(year, monthIdx);
       const card = document.createElement("div");
       card.className = "month-card";
+      // Warna khas per bulan (dipakai lewat kelas .style-warna pada halaman A3)
+      const mc = MONTH_COLORS[monthIdx];
+      card.style.setProperty("--mc-head", `linear-gradient(135deg, ${mc.h1}, ${mc.h2})`);
+      card.style.setProperty("--mc-band", mc.band);
+      card.style.setProperty("--mc-tint", mc.tint);
+      card.style.setProperty("--mc-border", mc.border);
+      card.style.setProperty("--mc-strong", mc.h1);
 
       const head = document.createElement("div");
       head.className = "month-head";
@@ -1199,7 +1246,7 @@
         wrapper.className = "a3-scale-wrapper";
 
         const page = document.createElement("div");
-        page.className = "a3-page";
+        page.className = "a3-page" + (document.getElementById("styleSelect").value === "warna" ? " style-warna" : "");
 
         const hero = document.createElement("div");
         hero.className = "hero-section";
@@ -1523,7 +1570,7 @@
     document.getElementById("clearPhotosBtn").addEventListener("click", () => {
       uploadedPhotos = []; analyzePhotosAndUpdateAutoTheme(); renderPhotoStrip(); renderWorkspace();
     });
-    ["themeSelect", "ornamentSelect", "periodSelect"].forEach(id => document.getElementById(id).addEventListener("change", renderWorkspace));
+    ["themeSelect", "styleSelect", "ornamentSelect", "periodSelect"].forEach(id => document.getElementById(id).addEventListener("change", renderWorkspace));
     document.getElementById("titleInput").addEventListener("input", renderWorkspace);
 
     // =========================================================================
@@ -1656,8 +1703,9 @@
       }
 
       const calTop = heroH + 48, footerH = 88, calH = BH - calTop - footerH - 36, calW = BW - 160, calX = 80;
-      const gridCols = period === 12 ? 3 : period === 4 ? 2 : 1;
-      const gridRows = period === 12 ? 4 : period === 4 ? 2 : period === 3 ? 3 : 1;
+      const colorful = document.getElementById("styleSelect").value === "warna";
+      const gridCols = period === 12 ? 3 : (period === 4 || period === 6) ? 2 : 1;
+      const gridRows = period === 12 ? 4 : period === 4 ? 2 : (period === 3 || period === 6) ? 3 : 1;
       const mGap = period === 12 ? 32 : 48;
       const mW = (calW - mGap * (gridCols - 1)) / gridCols, mH = (calH - mGap * (gridRows - 1)) / gridRows;
 
@@ -1665,16 +1713,25 @@
         const m = getMonthMeta(currentYear, mIdx), mc = idx % gridCols, mr = Math.floor(idx / gridCols);
         const mx = calX + mc * (mW + mGap), my = calTop + mr * (mH + mGap);
 
-        roundRect(ctx, mx, my, mW, mH, 24);
-        ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = t.border; ctx.lineWidth = 3; ctx.stroke();
+        roundRect(ctx, mx, my, mW, mH, colorful ? 30 : 24);
+        ctx.fillStyle = "#ffffff"; ctx.fill();
+        ctx.strokeStyle = colorful ? MONTH_COLORS[mIdx].border : t.border; ctx.lineWidth = 3; ctx.stroke();
 
-        ctx.save(); roundRect(ctx, mx, my, mW, mH, 24); ctx.clip();
+        ctx.save(); roundRect(ctx, mx, my, mW, mH, colorful ? 30 : 24); ctx.clip();
         const mhH = period === 12 ? 56 : period === 1 ? 110 : 72;
-        ctx.fillStyle = t.cardHead; ctx.fillRect(mx, my, mW, mhH);
+        if (colorful) {
+          const mc = MONTH_COLORS[mIdx];
+          const hg = ctx.createLinearGradient(mx, my, mx + mW, my + mhH);
+          hg.addColorStop(0, mc.h1); hg.addColorStop(1, mc.h2);
+          ctx.fillStyle = hg;
+        } else {
+          ctx.fillStyle = t.cardHead;
+        }
+        ctx.fillRect(mx, my, mW, mhH);
         ctx.fillStyle = t.cardHeadText;
         // Tipografi adaptif: nama bulan & baris Hijriah/Jawa ikut membesar mengikuti lebar kartu
-        const nameFont = Math.max(period === 12 ? 34 : period === 1 ? 64 : 44, Math.min(78, mW * 0.032));
-        const altFont = Math.max(period === 12 ? 18 : period === 1 ? 30 : 24, Math.min(34, mW * 0.018));
+        const nameFont = Math.max(period === 12 ? 37 : period === 1 ? 64 : 44, Math.min(78, mW * 0.032));
+        const altFont = Math.max(period === 12 ? 20 : period === 1 ? 30 : 24, Math.min(34, mW * 0.018));
         ctx.font = `800 ${nameFont}px 'Segoe UI', Arial, sans-serif`;
         ctx.fillText(`${m.name.toUpperCase()} ${currentYear}`, mx + 22, my + mhH * 0.5 + nameFont * 0.35);
 
@@ -1682,9 +1739,10 @@
         ctx.textAlign = "right"; ctx.fillText(m.alt, mx + mW - 20, my + mhH * 0.5 + altFont * 0.35, mW * 0.58); ctx.textAlign = "left";
 
         const wkH = period === 12 ? 36 : period === 1 ? 68 : 48;
-        ctx.fillStyle = t.accentSoft; ctx.fillRect(mx, my + mhH, mW, wkH);
+        ctx.fillStyle = colorful ? MONTH_COLORS[mIdx].band : t.accentSoft;
+        ctx.fillRect(mx, my + mhH, mW, wkH);
         const dw = mW / 7;
-        const wkFont = Math.max(period === 12 ? 22 : period === 1 ? 38 : 28, Math.min(40, dw * 0.17));
+        const wkFont = Math.max(period === 12 ? 25 : period === 1 ? 38 : 28, Math.min(40, dw * 0.17));
         ctx.font = `700 ${wkFont}px 'Segoe UI', Arial, sans-serif`;
         ctx.textAlign = "center";
         WEEKDAYS.forEach((w, wi) => {
@@ -1693,13 +1751,13 @@
         });
 
         const noteH = period === 12 ? 54 : period === 1 ? 100 : 68, noteY = my + mH - noteH;
-        ctx.fillStyle = "#fafafa"; ctx.fillRect(mx, noteY, mW, noteH);
-        ctx.strokeStyle = t.border; ctx.lineWidth = 2;
+        ctx.fillStyle = colorful ? MONTH_COLORS[mIdx].tint : "#fafafa"; ctx.fillRect(mx, noteY, mW, noteH);
+        ctx.strokeStyle = colorful ? MONTH_COLORS[mIdx].border : t.border; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(mx, noteY); ctx.lineTo(mx + mW, noteY); ctx.stroke();
 
         ctx.textAlign = "left";
         ctx.fillStyle = m.note === "Tidak ada tanggal merah" ? "#94a3b8" : "#334155";
-        const noteFont = period === 12 ? 17.5 : period === 1 ? 30 : 23;
+        const noteFont = period === 12 ? 18 : period === 1 ? 30 : period === 6 ? 24 : 23;
         ctx.font = `${m.note === "Tidak ada tanggal merah" ? "italic " : ""}${noteFont}px 'Segoe UI', Arial, sans-serif`;
         drawWrappedNote(ctx, m.note, mx + 18, noteY, mW - 36, noteH, noteFont);
 
@@ -1711,10 +1769,10 @@
           const posIdx = m.startDay + (d - 1), dc = posIdx % 7, dr = Math.floor(posIdx / 7);
           const cx = mx + dc * dw + 4, cy = gridTop + dr * rh + 3, cw = dw - 8, ch = rh - 6;
           // Tipografi adaptif: angka tanggal ikut membesar sesuai dimensi sel → tetap besar & tajam saat di-zoom
-          const numFont = Math.max(period === 12 ? 30 : period === 1 ? 72 : 42,
+          const numFont = Math.max(period === 12 ? 35 : period === 1 ? 72 : period === 6 ? 50 : period === 3 ? 48 : 42,
             Math.min(170, Math.min(rh * 0.42, dw * 0.34)));
-          const hijriFont = Math.max(10, numFont * 0.62);
-          const pasFont = Math.max(9, numFont * 0.44);
+          const hijriFont = Math.max(10, numFont * 0.66);
+          const pasFont = Math.max(9, numFont * 0.5);
 
           if (info.isCuti) {
             roundRect(ctx, cx, cy, cw, ch, 8); ctx.fillStyle = "#fef08a"; ctx.fill();
@@ -1726,6 +1784,8 @@
             const pm = CATEGORY_META[info.personalEvents[0].type];
             roundRect(ctx, cx, cy, cw, ch, 8); ctx.fillStyle = pm.bg; ctx.fill();
             ctx.strokeStyle = pm.border; ctx.lineWidth = 2; ctx.stroke();
+          } else if (colorful && info.isSunday) {
+            roundRect(ctx, cx, cy, cw, ch, 8); ctx.fillStyle = MONTH_COLORS[mIdx].tint; ctx.fill();
           }
 
           ctx.textAlign = "left";
