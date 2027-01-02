@@ -465,6 +465,18 @@
       padding: 5px 10px; font-size: 12px; cursor: pointer;
     }
 
+    /* ===== TOAST STATUS EKSPOR / CETAK ===== */
+    .export-toast {
+      position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #111827; color: #f9fafb; font-size: 12.5px; font-weight: 600;
+      padding: 10px 16px; border-radius: 10px; border: 1px solid #374151;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); opacity: 0;
+      pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+      max-width: min(92vw, 520px); text-align: center; z-index: 300; line-height: 1.45;
+    }
+    .export-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
     @page { size: A3 portrait; margin: 0; }
     @media print {
       body { background: none; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -502,7 +514,7 @@
         <button class="btn btn-danger" id="clearPhotosBtn" title="Hapus semua foto">🗑️</button>
         <button class="btn desktop-only" id="zoomToggleDesktopBtn">🔍 Zoom: Pas Layar</button>
         <button class="btn btn-amber desktop-only" id="downloadPngDesktopBtn">🖼️ Unduh PNG HD</button>
-        <button class="btn btn-success desktop-only" onclick="window.print()">🖨️ Cetak / PDF</button>
+        <button class="btn btn-success desktop-only" onclick="smartPrint()">🖨️ Cetak / PDF</button>
         <button class="btn btn-teal mobile-only" id="mobileMenuToggleBtn">⚙️ Atur</button>
       </div>
     </div>
@@ -531,6 +543,11 @@
             <option value="3">📅 Triwulan (4 Hal A3)</option>
             <option value="1">📅 Bulanan (12 Hal A3)</option>
           </select>
+          <select id="pngQualitySelect" title="Resolusi Simpan HD (DPI)">
+            <option value="1">🖼️ Simpan HD: Standar 254 DPI</option>
+            <option value="1.5" selected>🖼️ Simpan HD: Ultra 381 DPI</option>
+            <option value="2">🖼️ Simpan HD: Max 508 DPI (PC)</option>
+          </select>
         </div>
 
         <div class="toolbar-group">
@@ -540,7 +557,7 @@
           <button class="btn" id="exportDataBtn" title="Ekspor catatan pribadi">💾 Ekspor</button>
           <label class="btn" for="importDataInput" title="Impor catatan pribadi">📂 Impor</label>
           <input type="file" id="importDataInput" accept=".json,application/json" style="display:none" />
-          <button class="btn btn-success mobile-only" onclick="window.print()" style="width:100%">🖨️ Cetak / Simpan PDF A3</button>
+          <button class="btn btn-success mobile-only" onclick="smartPrint()" style="width:100%">🖨️ Cetak / Simpan PDF A3</button>
         </div>
       </div>
     </div>
@@ -562,6 +579,9 @@
     <button class="btn" id="zoomToggleMobileBtn">🔍 Zoom</button>
     <button class="btn btn-amber" id="downloadPngMobileBtn">🖼️ Simpan HD</button>
   </div>
+
+  <!-- TOAST STATUS EKSPOR / CETAK -->
+  <div class="export-toast no-print" id="exportToast" role="status"></div>
 
   <!-- MODAL PENANDA TANGGAL PENTING -->
   <div class="modal-backdrop no-print" id="eventModal">
@@ -1417,6 +1437,22 @@
     document.getElementById("zoomToggleMobileBtn").addEventListener("click", toggleZoom);
     window.addEventListener("resize", fitPagesToScreen);
 
+    // ===== TOAST STATUS & CETAK CERDAS =====
+    let toastTimer = null;
+    function showToast(msg, ms = 3400) {
+      const el = document.getElementById("exportToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+    }
+
+    function smartPrint() {
+      showToast("Di dialog cetak: pilih kertas A3 (297×420 mm), Portrait, Skala 100%, lalu aktifkan \u201cGrafik latar belakang\u201d agar warna kalender tercetak penuh.", 6000);
+      setTimeout(() => window.print(), 420);
+    }
+
     document.getElementById("profileSelect").addEventListener("change", e => {
       appStore.activeProfile = e.target.value; saveStore(); renderWorkspace();
     });
@@ -1511,11 +1547,47 @@
       return [a - 1, b - a];
     }
 
+    // Pembungkus teks multi-baris (pengganti maxWidth yang "memadatkan" huruf)
+    function wrapTextLines(ctx, text, maxW) {
+      const words = String(text).split(/\s+/).filter(Boolean);
+      const lines = []; let cur = "";
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (!cur || ctx.measureText(test).width <= maxW) cur = test;
+        else { lines.push(cur); cur = w; }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function drawWrappedNote(ctx, text, x, noteY, maxW, noteH, fontPx) {
+      const lineH = fontPx * 1.28;
+      const maxLines = Math.max(1, Math.floor((noteH - 6) / lineH));
+      let lines = wrapTextLines(ctx, text, maxW);
+      if (lines.length > maxLines) {
+        lines = lines.slice(0, maxLines);
+        let last = lines[maxLines - 1];
+        while (last && ctx.measureText(`${last}…`).width > maxW) last = last.slice(0, -1).trim();
+        lines[maxLines - 1] = last ? `${last}…` : "…";
+      }
+      const startY = noteY + (noteH - lines.length * lineH) / 2 + fontPx * 0.82;
+      lines.forEach((ln, i) => ctx.fillText(ln, x, startY + i * lineH));
+    }
+
     function renderCanvasA3(monthIndices, pageNum, totalPages, scaleFactor = 1) {
       const W = Math.round(2970 * scaleFactor), H = Math.round(4200 * scaleFactor);
       const canvas = document.createElement("canvas");
       canvas.width = W; canvas.height = H;
       const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      // Uji kelayakan kanvas: perangkat RAM rendah / iOS menolak kanvas terlalu besar
+      try {
+        ctx.fillStyle = "#20304a"; ctx.fillRect(0, 0, 4, 4);
+        const probe = ctx.getImageData(0, 0, 2, 2).data;
+        if (!probe[0] && !probe[1] && !probe[2]) return null;
+      } catch (_) { return null; }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.scale(scaleFactor, scaleFactor);
 
       const BW = 2970, BH = 4200;
@@ -1544,7 +1616,7 @@
 
       const padX = 100, headerY = 80;
       ctx.fillStyle = t.heroText; ctx.font = "800 112px 'Segoe UI', Arial, sans-serif";
-      ctx.fillText(titleRaw, padX, headerY + 95);
+      ctx.fillText(titleRaw, padX, headerY + 95, BW - padX * 2 - 520);
 
       ctx.fillStyle = t.heroSub; ctx.font = "500 32px 'Segoe UI', Arial, sans-serif";
       ctx.fillText(getYearSubtitle(currentYear), padX, headerY + 148, BW - padX * 2 - 420);
@@ -1600,16 +1672,20 @@
         const mhH = period === 12 ? 56 : period === 1 ? 110 : 72;
         ctx.fillStyle = t.cardHead; ctx.fillRect(mx, my, mW, mhH);
         ctx.fillStyle = t.cardHeadText;
-        ctx.font = `800 ${period === 12 ? 34 : period === 1 ? 64 : 44}px 'Segoe UI', Arial, sans-serif`;
-        ctx.fillText(`${m.name.toUpperCase()} ${currentYear}`, mx + 22, my + mhH * 0.67);
+        // Tipografi adaptif: nama bulan & baris Hijriah/Jawa ikut membesar mengikuti lebar kartu
+        const nameFont = Math.max(period === 12 ? 34 : period === 1 ? 64 : 44, Math.min(78, mW * 0.032));
+        const altFont = Math.max(period === 12 ? 18 : period === 1 ? 30 : 24, Math.min(34, mW * 0.018));
+        ctx.font = `800 ${nameFont}px 'Segoe UI', Arial, sans-serif`;
+        ctx.fillText(`${m.name.toUpperCase()} ${currentYear}`, mx + 22, my + mhH * 0.5 + nameFont * 0.35);
 
-        ctx.font = `500 ${period === 12 ? 18 : period === 1 ? 30 : 24}px 'Segoe UI', Arial, sans-serif`;
-        ctx.textAlign = "right"; ctx.fillText(m.alt, mx + mW - 20, my + mhH * 0.64, mW * 0.56); ctx.textAlign = "left";
+        ctx.font = `500 ${altFont}px 'Segoe UI', Arial, sans-serif`;
+        ctx.textAlign = "right"; ctx.fillText(m.alt, mx + mW - 20, my + mhH * 0.5 + altFont * 0.35, mW * 0.58); ctx.textAlign = "left";
 
         const wkH = period === 12 ? 36 : period === 1 ? 68 : 48;
         ctx.fillStyle = t.accentSoft; ctx.fillRect(mx, my + mhH, mW, wkH);
         const dw = mW / 7;
-        ctx.font = `700 ${period === 12 ? 22 : period === 1 ? 38 : 28}px 'Segoe UI', Arial, sans-serif`;
+        const wkFont = Math.max(period === 12 ? 22 : period === 1 ? 38 : 28, Math.min(40, dw * 0.17));
+        ctx.font = `700 ${wkFont}px 'Segoe UI', Arial, sans-serif`;
         ctx.textAlign = "center";
         WEEKDAYS.forEach((w, wi) => {
           ctx.fillStyle = wi === 0 ? "#dc2626" : "#1f2937";
@@ -1623,8 +1699,9 @@
 
         ctx.textAlign = "left";
         ctx.fillStyle = m.note === "Tidak ada tanggal merah" ? "#94a3b8" : "#334155";
-        ctx.font = `${m.note === "Tidak ada tanggal merah" ? "italic " : ""}${period === 12 ? 18 : period === 1 ? 31 : 24}px 'Segoe UI', Arial, sans-serif`;
-        ctx.fillText(m.note, mx + 18, noteY + noteH * 0.62, mW - 36);
+        const noteFont = period === 12 ? 17.5 : period === 1 ? 30 : 23;
+        ctx.font = `${m.note === "Tidak ada tanggal merah" ? "italic " : ""}${noteFont}px 'Segoe UI', Arial, sans-serif`;
+        drawWrappedNote(ctx, m.note, mx + 18, noteY, mW - 36, noteH, noteFont);
 
         const gridTop = my + mhH + wkH + 6, gridH = noteY - gridTop - 6;
         const totalRows = Math.ceil((m.startDay + m.days) / 7), rh = gridH / totalRows;
@@ -1633,6 +1710,11 @@
           const info = getDayInfo(currentYear, mIdx, d);
           const posIdx = m.startDay + (d - 1), dc = posIdx % 7, dr = Math.floor(posIdx / 7);
           const cx = mx + dc * dw + 4, cy = gridTop + dr * rh + 3, cw = dw - 8, ch = rh - 6;
+          // Tipografi adaptif: angka tanggal ikut membesar sesuai dimensi sel → tetap besar & tajam saat di-zoom
+          const numFont = Math.max(period === 12 ? 30 : period === 1 ? 72 : 42,
+            Math.min(170, Math.min(rh * 0.42, dw * 0.34)));
+          const hijriFont = Math.max(10, numFont * 0.62);
+          const pasFont = Math.max(9, numFont * 0.44);
 
           if (info.isCuti) {
             roundRect(ctx, cx, cy, cw, ch, 8); ctx.fillStyle = "#fef08a"; ctx.fill();
@@ -1648,23 +1730,45 @@
 
           ctx.textAlign = "left";
           ctx.fillStyle = info.isCuti ? "#854d0e" : (info.isSunday || info.isHoliday) ? "#dc2626" : "#1f2937";
-          ctx.font = `700 ${period === 12 ? 30 : period === 1 ? 72 : 42}px 'Segoe UI', Arial, sans-serif`;
-          ctx.fillText(String(d), cx + 8, cy + ch * 0.56);
+          ctx.font = `700 ${numFont}px 'Segoe UI', Arial, sans-serif`;
+          ctx.fillText(String(d), cx + 8, cy + ch * 0.36 + numFont * 0.5, cw * 0.62);
 
           ctx.textAlign = "right"; ctx.fillStyle = "#64748b";
-          ctx.font = `600 ${period === 12 ? 20 : period === 1 ? 42 : 28}px 'Segoe UI', Arial, sans-serif`;
-          ctx.fillText(info.hijriAr, cx + cw - 8, cy + ch * 0.45);
+          ctx.font = `600 ${hijriFont}px 'Segoe UI', Arial, sans-serif`;
+          ctx.fillText(info.hijriAr, cx + cw - 8, cy + ch * 0.2 + hijriFont);
 
+          const pasTxt = info.pasaran.toUpperCase();
+          const lineY = cy + ch * 0.9;
           ctx.textAlign = "center"; ctx.fillStyle = info.isCuti ? "#854d0e" : "#64748b";
-          ctx.font = `700 ${period === 12 ? 15 : period === 1 ? 30 : 21}px 'Segoe UI', Arial, sans-serif`;
-          ctx.fillText(info.pasaran.toUpperCase(), cx + cw / 2, cy + ch * 0.87);
+          ctx.font = `700 ${pasFont}px 'Segoe UI', Arial, sans-serif`;
 
           if (info.personalEvents.length > 0) {
-            const dotR = period === 12 ? 5.5 : period === 1 ? 11 : 7.5;
-            info.personalEvents.slice(0, 3).forEach((pe, di) => {
-              ctx.beginPath(); ctx.arc(cx + cw - 12 - di * (dotR * 2.4), cy + ch - 12, dotR, 0, Math.PI * 2);
-              ctx.fillStyle = CATEGORY_META[pe.type].color; ctx.fill();
-            });
+            // Titik penanda digambar menyatu setelah teks pasaran (meniru tampilan di layar)
+            const dots = info.personalEvents.slice(0, 3);
+            const dotR = Math.max(3, Math.min(numFont * 0.14, 15));
+            const dotSpan = (dots.length - 1) * 2.4 * dotR + 2 * dotR;
+            const pasW = ctx.measureText(pasTxt).width;
+            const groupW = pasW + dotR * 1.6 + dotSpan;
+            if (groupW <= cw - 10) {
+              const gx = cx + (cw - groupW) / 2;
+              ctx.textAlign = "left";
+              ctx.fillText(pasTxt, gx, lineY);
+              dots.forEach((pe, di) => {
+                ctx.beginPath();
+                ctx.arc(gx + pasW + dotR * 1.6 + dotR + di * 2.4 * dotR, lineY - dotR * 0.55, dotR, 0, Math.PI * 2);
+                ctx.fillStyle = CATEGORY_META[pe.type].color; ctx.fill();
+              });
+            } else {
+              ctx.fillText(pasTxt, cx + cw / 2, lineY);
+              const r = Math.min(dotR, Math.max(3, (cw / 2 - pasW / 2 - 8) / (2.4 * (dots.length - 1) + 2)));
+              dots.forEach((pe, di) => {
+                ctx.beginPath();
+                ctx.arc(cx + cw - 6 - r - di * 2.4 * r, lineY - r * 0.55, r, 0, Math.PI * 2);
+                ctx.fillStyle = CATEGORY_META[pe.type].color; ctx.fill();
+              });
+            }
+          } else {
+            ctx.fillText(pasTxt, cx + cw / 2, lineY);
           }
         }
         ctx.restore();
@@ -1681,8 +1785,22 @@
       return canvas;
     }
 
-    function canvasToBlobAsync(canvas) {
-      return new Promise(resolve => canvas.toBlob(blob => resolve(blob), "image/png"));
+    function canvasToBlobAsync(canvas, type = "image/png", quality) {
+      return new Promise(resolve => {
+        try { canvas.toBlob(blob => resolve(blob), type, quality); }
+        catch (_) { resolve(null); }
+      });
+    }
+
+    function setExportButtons(label, disabled) {
+      ["downloadPngDesktopBtn", "downloadPngMobileBtn"].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.textContent = label;
+        btn.disabled = disabled;
+        btn.style.opacity = disabled ? "0.65" : "1";
+        btn.style.pointerEvents = disabled ? "none" : "auto";
+      });
     }
 
     async function exportAllPagesPng() {
@@ -1691,47 +1809,83 @@
       for (let i = 0; i < 12; i += period) chunks.push(Array.from({ length: period }, (_, k) => i + k));
 
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 820;
+      const chosenScale = Number(document.getElementById("pngQualitySelect").value) || 1;
+      // Rantai fallback resolusi: HP ber-RAM kecil otomatis turun ke resolusi yang mampu dirender
+      const scaleChain = [2, 1.5, 1, 0.75].filter(s => s <= chosenScale);
       const filesForShare = [];
+      let okPages = 0, usedScale = chosenScale, usedJpeg = false, lastDims = "";
 
-      for (let idx = 0; idx < chunks.length; idx++) {
-        let canvas = renderCanvasA3(chunks[idx], idx + 1, chunks.length, 1);
-        let blob = await canvasToBlobAsync(canvas);
-        // Cadangan otomatis bila HP ber-RAM rendah gagal merender 2970x4200
-        if (!blob) {
-          canvas = renderCanvasA3(chunks[idx], idx + 1, chunks.length, 0.75);
-          blob = await canvasToBlobAsync(canvas);
-        }
-        if (!blob) continue;
+      setExportButtons("⏳ Menyiapkan…", true);
+      try {
+        for (let idx = 0; idx < chunks.length; idx++) {
+          setExportButtons(`⏳ Merender ${idx + 1}/${chunks.length}…`, true);
+          await new Promise(r => setTimeout(r, 50)); // beri UI waktu memperbarui status
 
-        const fileName = chunks.length > 1 ? `Kalender-${currentYear}-A3-Hal-${idx + 1}.png` : `Kalender-${currentYear}-A3-HD.png`;
-        if (isMobile && navigator.canShare) {
-          filesForShare.push(new File([blob], fileName, { type: "image/png" }));
-        } else {
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.download = fileName; link.href = url; link.click();
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-        }
-      }
-
-      if (filesForShare.length > 0) {
-        try {
-          if (navigator.canShare({ files: filesForShare })) {
-            await navigator.share({ files: filesForShare, title: `Kalender ${currentYear} A3 HD` });
-            return;
+          let canvas = null, blob = null;
+          for (const scale of scaleChain) {
+            try { canvas = renderCanvasA3(chunks[idx], idx + 1, chunks.length, scale); } catch (_) { canvas = null; }
+            if (!canvas) continue;
+            blob = await canvasToBlobAsync(canvas);
+            if (blob) { usedScale = scale; break; }
+            canvas = null;
           }
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
-        // Fallback unduh langsung di HP bila Web Share tidak diizinkan
-        filesForShare.forEach((f, i) => {
-          setTimeout(() => {
-            const url = URL.createObjectURL(f);
+          if (!blob) {
+            // Penyelamatan terakhir: JPEG (jauh lebih ringan) pada resolusi terendah
+            try {
+              canvas = renderCanvasA3(chunks[idx], idx + 1, chunks.length, 0.75);
+              if (canvas) blob = await canvasToBlobAsync(canvas, "image/jpeg", 0.92);
+              if (blob) { usedScale = 0.75; usedJpeg = true; }
+            } catch (_) { blob = null; }
+          }
+          if (!blob) continue;
+
+          okPages++;
+          lastDims = `${canvas.width}×${canvas.height} px`;
+          const resTag = usedScale >= 2 ? "508dpi" : usedScale >= 1.5 ? "381dpi" : usedScale >= 1 ? "254dpi" : "190dpi";
+          const fileName = `${chunks.length > 1 ? `Kalender-${currentYear}-A3-Hal-${idx + 1}` : `Kalender-${currentYear}-A3`}-${resTag}.${usedJpeg ? "jpg" : "png"}`;
+
+          if (isMobile && navigator.canShare) {
+            filesForShare.push(new File([blob], fileName, { type: usedJpeg ? "image/jpeg" : "image/png" }));
+          } else {
+            const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
-            link.download = f.name; link.href = url; link.click();
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
-          }, i * 350);
-        });
+            link.download = fileName; link.href = url; link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+            await new Promise(r => setTimeout(r, 450)); // jeda antar-unduhan agar tidak diblokir browser
+          }
+          canvas.width = 0; canvas.height = 0; // bebaskan memori lebih cepat
+        }
+
+        if (filesForShare.length > 0) {
+          let shared = false;
+          try {
+            if (navigator.canShare({ files: filesForShare })) {
+              await navigator.share({ files: filesForShare, title: `Kalender ${currentYear} A3 HD` });
+              shared = true;
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+          if (!shared) {
+            // Fallback unduh langsung di HP bila Web Share tidak diizinkan
+            filesForShare.forEach((f, i) => {
+              setTimeout(() => {
+                const url = URL.createObjectURL(f);
+                const link = document.createElement("a");
+                link.download = f.name; link.href = url; link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+              }, i * 400);
+            });
+          }
+        }
+
+        if (okPages > 0) {
+          showToast(`✅ ${okPages} halaman A3 tersimpan · ${lastDims} (${Math.round(usedScale * 254)} DPI${usedJpeg ? " · JPEG" : ""})`, 5000);
+        } else {
+          showToast("⚠️ Perangkat gagal merender gambar. Coba pilih resolusi HD 254 DPI.", 5000);
+        }
+      } finally {
+        setExportButtons(isMobile ? "🖼️ Simpan HD" : "🖼️ Unduh PNG HD", false);
       }
     }
 
